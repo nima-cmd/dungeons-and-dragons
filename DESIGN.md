@@ -6,9 +6,10 @@ iteration. Kept short on purpose.
 
 ## One-line pitch
 
-A D&D tutorial app where the computer is the Dungeon Master: it teaches you the real rules of
-Dungeons & Dragons by running you through a hand-written first campaign — then hands you a
-generator that rolls up brand-new adventures forever.
+A D&D tutorial app that teaches you both chairs at the table: first the computer is the Dungeon
+Master and teaches you to *play* through a hand-written campaign; then it hands you a generator
+that rolls up brand-new adventures forever; and finally you take the DM's chair yourself — running
+your own campaign for a party played entirely by the computer.
 
 ## Why this project exists
 
@@ -38,6 +39,16 @@ The player controls **one** hero (their choice at the start); the computer plays
 **All art is original and hand-drawn by us** (tablet + our drawing skills) — inspired by the
 characters, never copied from the show. Same standing rule as the grimoire art.
 
+### Guest heroes — the Work-Hub crew
+
+The `nima-cmd/Work-Hub` repo's crew roster (`src/model/characters.js` — Rey, Din Djarin, Yor
+Forger, Grogu, and friends) joins the game as **guest heroes**: the D&D app reads a published
+`crew.json` from that repo over HTTP (never its code — same "shared data surface" philosophy as
+Work-Hub's own Shared Data Protocol), and a **casting file** in this repo maps each crew member
+to a D&D class template. Guests can stand in as party members in any mode and populate NPC seats
+in DM Mode. Guest tokens follow the same original-art rule (drawn by us, or a generic guest
+token until drawn).
+
 ## The rules we teach (5e-lite)
 
 Built on the real D&D 5e core (the freely licensed SRD 5.1), simplified where it teaches better:
@@ -49,7 +60,7 @@ Built on the real D&D 5e core (the freely licensed SRD 5.1), simplified where it
   rolling death saves; skills use "uses per battle" instead of full spell slots. Each
   simplification gets a rule card noting what the full tabletop rule is.
 
-## The two modes
+## The three modes
 
 ### Mode 1 — The Tutorial Campaign (the teaching run)
 
@@ -66,8 +77,17 @@ tables the generator rolls on (exactly like a real DM rolling on tables in the b
 quest templates for the hook, and templated narration to tie it together. Same engine as Mode 1 —
 the generator just *writes the campaign data* instead of us.
 
-**Stretch:** a final capstone lesson swaps templated narration for a real LLM (the Claude API)
+**Stretch:** a capstone lesson swaps templated narration for a real LLM (the Claude API)
 so the generated DM can truly improvise. Optional — the generator must be fully playable without it.
+
+### Mode 3 — The DM's Chair (the second graduation)
+
+The mirror of Mode 1: **you** are the Dungeon Master, and the computer plays **all four heroes**.
+You write your own campaign file (the skill Mode 1's finale taught), then *run* it live from a
+DM screen: ad-lib narration into the log, call for checks and set their DCs, spring or adjust
+encounters, and make rulings. The CPU party makes its own story choices through per-hero
+personality profiles, rolls its own checks, and fights its own battles. Finishing a full session
+you wrote and ran yourself = you can DM for real people at a real table.
 
 ## How the "AI" works (the honest version)
 
@@ -80,6 +100,9 @@ Three small brains, all written by us, none requiring an internet AI:
    This is real game AI, the same species used in shipped games.
 3. **Enemy AI** — same idea from the monsters' side, flavored per stat block (goblins gang up,
    the boss targets whoever hurt it last).
+4. **CPU players** (Mode 3) — the ally AI grown a personality: each hero gets a profile
+   (brave / cautious / kind / curious weights) that steers which story choices they pick and how
+   they talk at the table, so the party plays believably without a human steering.
 
 ## The dungeon, visually
 
@@ -92,7 +115,8 @@ from the Frieren RPG (3D, separate battle scene): same engine, new muscles.
 
 **The loop:** pick your hero → the DM narrates and teaches → explore a gridded dungeon → make
 checks, fight by real initiative-and-turns rules alongside AI allies → beat the boss, level up,
-finish your first match → then generate a fresh adventure in Mode 2.
+finish your first match → generate fresh adventures in Mode 2 → then take the DM's chair in
+Mode 3 and run a campaign of your own for a CPU party.
 
 ## Out of scope — parked for iteration 2+
 

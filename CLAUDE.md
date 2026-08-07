@@ -67,13 +67,24 @@ Built in **Godot 4 (2D, top-down battle map)**.
   listens to. `scripts/combat.gd` — initiative queue + turn loop, on the dungeon grid.
 - `scripts/ally_ai.gd` / `scripts/enemy_ai.gd` — priority-rule action pickers.
 - `scripts/dungeon_generator.gd` + `data/tables/` (encounter/treasure/quest tables) — Mode 2.
+- **Mode 3 (DM's Chair, M8):** `scripts/player_ai.gd` (CPU players pick story choices via
+  personality weights added to Hero), `scenes/dm_screen.tscn` + `scripts/dm_screen.gd` (live DM
+  controls: ad-lib narration, call checks with chosen DC, spring encounters).
+- **Work-Hub crew integration (lesson 8.2):** guest heroes come from the user's
+  `nima-cmd/Work-Hub` GitHub repo. Contract: that repo publishes `docs/crew.json` (derived from
+  its `src/model/characters.js` — id/name/universe; the lesson has the user add that export);
+  this game fetches it via HTTPRequest from raw.githubusercontent.com, caches to
+  `data/crew.json`, and casts members via `data/crew_casting.json` (crew id → class template) +
+  `data/class_templates.json` (baseline stats per class). Read-only, never Work-Hub's code —
+  same philosophy as Work-Hub's own `docs/SHARED_DATA_PROTOCOL.md`. Guest tokens: original
+  hand-drawn art or a generic guest token — NEVER the copyrighted images in Work-Hub's assets.
 - Grid combat rules (5e-lite): move up to speed then one action; attack = `d20 + mod vs AC` then
   damage dice; skills have uses-per-battle; 0 HP = down (no death saves in v1). Simplifications
   are documented in `DESIGN.md` and get rule cards in-game.
 
 ## Tutorial system (how this repo is organized)
 
-- `tutorial/` — 8 milestones, 38 bite-sized lessons. Map in `tutorial/README.md`.
+- `tutorial/` — 9 milestones, 44 bite-sized lessons. Map in `tutorial/README.md`.
 - `ledger/index.html` — two-tab progress ledger + grimoire (see working agreement above).
 - Game code lives at the repo root (it IS the Godot project). Starts empty on purpose; files are
   created lesson by lesson, by the user.
@@ -87,6 +98,12 @@ scaffolding. Current lesson: **0.1**.
 
 ## Status
 
-Scaffolding session (2026-08-06): `DESIGN.md`, this file, `tutorial/README.md`, all 38 lessons,
-and the two-tab ledger authored. No game code exists yet — lesson 0.5 creates the Godot project.
-Nothing committed to git yet.
+Scaffolding session (2026-08-06): `DESIGN.md`, this file, `tutorial/README.md`, all lessons, and
+the two-tab ledger authored; committed as the root commit. Same day: added M8 (The DM's Chair —
+Mode 3, user as DM, CPU party) and the Work-Hub crew integration. No game code exists yet —
+lesson 0.5 creates the Godot project.
+
+**Open question (user is deciding):** whether to build this WITHOUT a game engine (Python +
+Pygame, from-the-ground-up game loop) instead of Godot — assessment was given in the scaffolding
+session; the curriculum is Godot-shaped until the user chooses. If they choose Pygame, lessons
+get ported (concepts/structure survive; code specifics change).

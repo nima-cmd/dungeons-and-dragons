@@ -104,7 +104,5 @@ the game falls back without a hiccup.
 Tell Claude **"done with 7.5"**.
 
 ---
-**Next:** nothing — this was the last lesson. The Adventurer's Table teaches D&D, and now it
-plays it forever. When the itch returns, DESIGN.md's "parked for iteration 2+" list (full
-spellcasting, character creation, saving throws, the campaign of campaigns) is a menu of next
-adventures — each one a project you now know how to start.
+**Next:** Lesson 8.1 — What a DM actually does. You've built a DM that reads scripts, generates
+adventures, even improvises. One chair at the table remains, and it's yours.

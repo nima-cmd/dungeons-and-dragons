@@ -4,12 +4,14 @@ This folder holds the **lessons**. You read them while Claude guides you live in
 the code; Claude explains, hints, and reviews — but does **not** hand you finished programs.
 That's the whole point: you're learning by building.
 
-This project teaches two things at once, on purpose:
+This project teaches three things at once, on purpose:
 
 1. **How to play D&D** — every rule the app teaches, *you* learn first (you can't code
    initiative without understanding initiative).
 2. **How to build a 2D game in Godot** — new ground (TileMaps, Resources, state machines,
    procedural generation) on top of what the Frieren RPG already taught you.
+3. **How to run D&D as a Dungeon Master** — the final milestone puts you in the DM's chair,
+   running your own campaign for a party played entirely by the computer.
 
 ## How a lesson works
 
@@ -86,6 +88,15 @@ A DM that rolls up new adventures forever.
 - **7.3** Quest madlibs — generated adventure hooks
 - **7.4** The generated DM — templated narration ties it all together
 - **7.5** *(Stretch)* A DM that truly improvises — plugging in the Claude API
+
+### M8 — The DM's Chair (Mode 3)
+The second graduation: you run the table, the computer plays the party.
+- **8.1** What a DM actually does — rulings, pacing, and DMing a scene for Claude
+- **8.2** The crew arrives — guest heroes from your Work-Hub repo, over HTTP
+- **8.3** CPU players — personality profiles make the party play itself
+- **8.4** The DM screen — your live controls: narrate, call checks, spring encounters
+- **8.5** Write your own campaign — a fresh adventure, entirely yours
+- **8.6** Run the table — a full session with you in the DM's chair 🎓
 
 ## Studying what you've learned
 
