@@ -104,12 +104,23 @@ Three small brains, all written by us, none requiring an internet AI:
    (brave / cautious / kind / curious weights) that steers which story choices they pick and how
    they talk at the table, so the party plays believably without a human steering.
 
-## The dungeon, visually
+## The dungeon, visually — and no game engine
 
-2D top-down battle map in Godot: a TileMap of floors/walls/doors, hand-drawn tile art, hero and
-monster tokens on the grid. Rooms are hidden until entered (simple room-based fog of war).
-Combat happens **on the same map** — no separate battle screen. This is deliberately different
-from the Frieren RPG (3D, separate battle scene): same engine, new muscles.
+2D top-down battle map: floors/walls/doors from hand-drawn tile art, hero and monster tokens on
+the grid. Rooms are hidden until entered (simple room-based fog of war). Combat happens **on the
+same map** — no separate battle screen.
+
+**Built from the ground up in Python + Pygame — deliberately no game engine.** We hand-write
+the game loop, the renderer, the buttons, the camera: the things an engine does silently. This
+is the project's second thesis: by living without an engine once, you learn what an engine *is*.
+(Godot learning continues separately in the Frieren RPG — two parallel tracks, no overlap.)
+Dungeon maps are plain text files (`#` walls, `.` floors — the classic roguelike way), which
+fits the everything-is-data design and makes the generator's output human-readable.
+
+**Ships as a real app:** the final milestone packages the game into a standalone executable
+(PyInstaller) with its own icon and desktop entry — no terminal, no "activate the venv first."
+(Executables are per-OS: we build for this Linux machine; other OSes would need a build on
+that OS. Fine for v1.)
 
 ## Iteration 1 — the vertical slice (this project)
 
@@ -122,6 +133,12 @@ Mode 3 and run a campaign of your own for a CPU party.
 
 Not cut. Deliberately sequenced, each a motivating "next win" once this ships:
 
+- **Character interaction, bonds & romance** — party banter between scenes, affinity that grows
+  from choices and battles fought together, support-conversation arcs (Fire Emblem-style), and
+  romance storylines. The headline of iteration 2 — and the engine is built ready for it: these
+  are dialogue scenes and an affinity number, i.e. *campaign data + one new stat*, exactly the
+  shapes the engine already speaks. Requested up front (2026-08-06); deliberately kept out of
+  the tutorial to protect its focus.
 - **Full spellcasting** — spell slots, spell levels, prepared spells.
 - **Character creation** — rolling your own hero from scratch (race, class, background).
 - **Saving throws & conditions** — poisoned, frightened, prone, etc.
@@ -129,17 +146,30 @@ Not cut. Deliberately sequenced, each a motivating "next win" once this ships:
   adventures.
 - **Sound & music**, **animated tokens**, **multiplayer at one keyboard**.
 
+## Character likenesses & art (the standing rule, restated)
+
+We love these characters and the game should carry their likeness — so **we draw them
+ourselves**: original hand-drawn tokens, portraits, and tiles, in our own style, informed by
+the characters but never traced or copied, and no copyrighted image file ever enters this repo
+(including Work-Hub's character photos — its roster *names* travel, its images don't). Personal
+fan art for a personal project. Portrait slots exist on the character sheet and in dialogue so
+the likeness art has somewhere to live.
+
 ## Anchor references
 
 - [D&D 5e SRD 5.1](https://www.dndbeyond.com/srd) (CC-BY-4.0) — the actual rules text we adapt.
 - [D&D Basic Rules (free)](https://www.dndbeyond.com/sources/dnd/basic-rules-2014) — beginner-friendly phrasing of the same core.
-- [Godot official — Your first 2D game](https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html) — 2D nodes, our new ground.
-- [Godot — Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html) — the battle map's backbone.
-- Roguelike dungeon generation (rooms + corridors) — classic technique, adapted gently in M7.
+- [Pygame docs](https://www.pygame.org/docs/) — our drawing/input library.
+- [Program Arcade Games](https://arcade.academy/) & the classic Pygame game-loop pattern — the
+  from-scratch fundamentals our early milestones adapt.
+- Roguelike dungeon generation (rooms + corridors) — classic technique, adapted gently in M8.
+- [PyInstaller docs](https://pyinstaller.org/) — how the game becomes a real app (M10).
 
 ## Cross-project notes
 
 - The **grimoire + ledger** pattern continues from `tablet-tool` — this repo has its own.
-- GDScript fundamentals carry over from `first-game-frieren-rpg` (tracks 1–4); this project goes
-  2D where that one went 3D, on purpose — breadth in the same engine.
+- Python fundamentals deepen from `tablet-tool`; game-thinking (turns, state, UI) carries over
+  from `first-game-frieren-rpg`. Godot itself continues in that repo — the two tracks stay
+  parallel on purpose.
+- Guest heroes arrive from the `Work-Hub` repo's published crew roster (read-only data surface).
 - Hand-drawn tokens and tiles are a chance to use the tablet the `tablet-tool` project tamed.

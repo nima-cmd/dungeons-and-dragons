@@ -25,9 +25,9 @@ The conversation runs in a loop:
 5. Back to step 1, with the world changed.
 
 That loop is the entire game. Everything else — character sheets, monsters, combat — plugs into
-one of those four steps. And here's why it matters for *this* project: our `scripts/dm.gd`
+one of those four steps. And here's why it matters for *this* project: our `src/dm.py`
 engine will literally be this loop as a state machine — narrate → offer choices → resolve
-checks → narrate the outcome → next scene. Learn the loop now, code it in Milestone 4.
+checks → narrate the outcome → next scene. Learn the loop now, code it in Milestone 5.
 
 Three words you'll hear constantly, from big to small:
 

@@ -1,77 +1,77 @@
-# Lesson 1.1 — Roll a die: `randi_range` and the `Dice` singleton
+# Lesson 1.1 — Roll a die: `src/dice.py` and the self-test block
 
 > **Milestone 1 · Lesson 1 of 4**
 
 ## 🎯 Goal
-Create the project's dice bag: a `Dice` script that *every* other script can reach by name, with
-one function — `roll(sides)` — that rolls a die.
+Create the first real game module — `src/dice.py` with a `roll(sides)` function — and give it
+the standard self-test block, so the file can prove itself in the terminal with one command.
 
-## 🧠 New idea: the autoload singleton
+## 🧠 New idea: the `if __name__ == "__main__":` self-test block
 
-Think about who needs dice at a D&D table: the DM (for checks), combat (for attacks and damage),
-the ally AI, the generator rolling on treasure tables. In code terms: *almost every script we'll
-ever write* needs to roll dice.
+A module like `dice.py` is a **toolbox**: other files will `import` it and borrow its functions
+(the combat code in M6 will roll attack dice; the DM in M5 will roll checks). But a good toolbox
+can also *demonstrate itself* — run it directly and it shows you its tools working.
 
-You already know one way to share things between nodes — signals, or reaching through the scene
-tree. But dice aren't part of any one scene. They're the table's shared equipment.
+Python makes that distinction with a special variable. Every file that runs gets a `__name__`:
 
-Godot's answer is the **autoload** (also called a **singleton**):
+- when a file is **imported**, its `__name__` is its module name (`"src.dice"`),
+- when a file is **run directly**, its `__name__` is the string `"__main__"`.
 
-- It's a plain script you register in **Project Settings**.
-- Godot loads it **once, automatically, at startup** — before any scene.
-- It lives outside your scene tree, and every script in the whole project can call it **by
-  name**, no paths, no signals: `Dice.roll(20)`.
+So this block at the bottom of a module:
 
-"Singleton" just means *there is exactly one of it*. One dice bag, whole table shares it.
+```python
+if __name__ == "__main__":
+    # demo/test code here
+```
 
-The rolling itself is nothing new — you used `randi_range(low, high)` in the Frieren project.
-A d20 is `randi_range(1, 20)`; a die with `sides` sides is one small step from there.
+runs **only** when you execute the file itself — and is completely skipped on import. That means
+every pure-logic module we write can carry its own tiny test rig at the bottom, without that test
+code ever bothering the game. This is our standard verification pattern for all logic modules
+(the way `--smoke` will be for the visual ones, coming in 2.1).
 
-One note on randomness: older Godot tutorials tell you to call `randomize()` first, or every run
-would produce the *same* rolls. **Godot 4 seeds the random generator automatically** — you don't
-need it. But remember that seeds exist: in Milestone 7 we'll *deliberately* set one, so a
-generated dungeon can be re-rolled identically from its seed, like a share code.
+The double underscores are pronounced "dunder" — you'll hear "dunder main" at any Python table.
+
+The actual rolling is one line of standard library: `random.randint(1, sides)` returns a whole
+number from 1 to `sides`, **inclusive on both ends** — exactly what a die does. (Randomness can
+also be *seeded* to replay the same sequence — that trick matters for the campaign generator and
+returns in M8. Today, it just works.)
 
 ## 👀 See it
 
-What using the finished dice bag will look like, from *any* script in the project:
+What the finished file does, run two ways:
 
-```gdscript
-var result = Dice.roll(20)   # no node paths, no get_node — just the autoload's name
+```bash
+python3 -m src.dice     # runs the self-test → prints ~10 d20 rolls
 ```
 
-That one line working from anywhere is the whole point of this lesson.
+versus a future file that does `from src import dice` — imports the toolbox, prints nothing.
+Same file, two behaviors, and the dunder-main check is the switch.
 
 ## ⌨️ Your turn
 
-1. Create `scripts/dice.gd`. First line: it should `extends Node` — no `class_name` needed,
-   the autoload registration will give it its name.
-2. Write `func roll(sides: int) -> int:` — one line inside, returning a `randi_range` result.
-   Careful with the low end: dice start at 1, not 0.
-3. Register it as an autoload: **Project → Project Settings → Globals → Autoload** tab. Point
-   the Path at `scripts/dice.gd`, set the Node Name to exactly **`Dice`** (capital D — this is
-   the name every script will use), and Add.
-4. Verify it headless. Add a *temporary* `_ready()` to `dice.gd` that prints about 10 rolls of
-   `roll(20)` (a small `for` loop), then run:
+1. Create `src/dice.py`. At the top, import the standard library's `random` module.
+2. Write `roll(sides)`: a one-line function that returns `random.randint(...)` for a die with
+   that many sides.
+3. At the bottom, add the self-test block: inside `if __name__ == "__main__":`, loop ten times
+   and print a d20 roll each time (a label like `d20 -> 17` reads nicer than a bare number).
+4. Run it from the repo root — module form, same as `src.main`:
    ```bash
-   flatpak run org.godotengine.Godot --headless --path . --quit-after 2 scenes/main_menu.tscn
+   python3 -m src.dice
    ```
-5. Read the numbers like a playtester: all between 1 and 20? Not all identical? Run it twice —
-   different rolls each time? Good. Delete the temporary `_ready()`.
+5. Eyeball the ten numbers: all between 1 and 20? Run it two or three more times — different
+   numbers each run, and (given enough runs) you should eventually spot low ones *and* high ones.
 
 **Hints**
-- The `-> int` after the parentheses declares the *return type* — same idea as the parameter's
-  `: int`. Godot will now warn you if the function ever returns the wrong kind of thing. We'll
-  type everything in this project; future-you will be grateful.
-- Autoload name is case-sensitive: `Dice`, not `dice`. If a later script says
-  `Identifier "Dice" not declared`, the registration (step 3) is what's missing or misspelled.
-- In `_ready()`, calling plain `roll(20)` is fine — you're *inside* dice.gd. The `Dice.` prefix
-  is for everyone else.
+- `randint` is inclusive on both ends — `randint(1, 20)` **can** return 20. (Its cousin
+  `randrange` excludes the top; a classic off-by-one trap. We use `randint`.)
+- The `if` line ends with a colon and the test code is indented under it — it's a normal `if`,
+  nothing magical beyond the name it checks.
+- Ten 20s in a row? Suspicious. Ten numbers between 1 and 20 in no pattern? That's a die.
 
 ## ✅ Done when
 
-The headless run prints ~10 numbers, every one between 1 and 20, and two runs print different
-numbers — and the temporary print loop is deleted again.
+`python3 -m src.dice` prints about ten d20 rolls, all within 1–20, different on every run.
+The dice bag exists.
 
 Tell Claude **"done with 1.1"**.
 

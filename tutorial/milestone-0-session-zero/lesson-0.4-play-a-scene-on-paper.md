@@ -30,8 +30,8 @@ Two table habits to start now:
 - **You can't play it wrong.** Failed rolls aren't punishment — they're plot. Some of the best
   moments at any table come from a natural 1.
 
-Why this matters for the build: this scene is the exact experience `scripts/dm.gd` has to
-recreate. Playing it first means that when you code the DM engine in Milestone 4, you'll be
+Why this matters for the build: this scene is the exact experience `src/dm.py` has to
+recreate. Playing it first means that when you code the DM engine in Milestone 5, you'll be
 imitating something you've *felt*, not read about.
 
 ## 👀 See it
@@ -68,4 +68,4 @@ Your scene reached an ending and you made **at least two dice rolls** along the 
 Tell Claude **"done with 0.4"**.
 
 ---
-**Next:** Lesson 0.5 — Create the Godot project: 2D this time.
+**Next:** Lesson 0.5 — Set the table: a virtualenv, Pygame, and your first window.

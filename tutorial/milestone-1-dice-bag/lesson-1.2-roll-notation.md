@@ -3,89 +3,78 @@
 > **Milestone 1 · Lesson 2 of 4**
 
 ## 🎯 Goal
-Teach `Dice` to read the language D&D books are written in: `roll_notation("2d6+3")` rolls two
-six-sided dice, adds 3, and reports back everything that happened.
+Teach the dice bag to read the books' own language: `roll_notation("2d6+3")` parses the text,
+rolls the dice, and returns the whole story of the roll — not just the total.
 
-## 🧠 New ideas: string parsing, and returning a Dictionary
+## 🧠 New idea: parsing a tiny language with string methods
 
-**The tabletop side first.** Open any D&D book and damage is written like `2d6+3`: roll **2**
-dice with **6** sides, add **3**. The number before the `d` is *how many*, after the `d` is
-*what kind*, and the `+3` is a flat **modifier** (usually from an ability score). One quirk of
-the notation: `d20` with no leading number means *one* d20 — the 1 is implied.
+You learned to *read* `2d6+3` in lesson 0.2: two six-sided dice, summed, plus 3. Every stat
+block and campaign file in this project will speak that notation — `data/monsters.json` will say
+a goblin's blade deals `1d6+2`. So the dice bag must speak it too.
 
-**Turning text into numbers.** `"2d6+3"` arrives as a String, and GDScript has small tools to
-take it apart:
+**Parsing** means taking text apart into meaning, and Python's string methods are the knife:
 
-```gdscript
-var parts = "2d6".split("d")     # → ["2", "6"] — an array of the pieces around each "d"
-var n = "6".to_int()             # → 6 — a String becomes an int
-"2d6+3".contains("+")            # → true — is that character in there at all?
+- `"2d6+3".split("d")` → `["2", "6+3"]` — cut at the `d`; left side is the dice **count**.
+- The right side *might* contain a `+`: split on that too, and you have the die's **sides** and
+  an optional **modifier**.
+- Each piece is still a string; `int("6")` turns it into a number you can roll with.
+
+One edge case the books love: `"d20"` means "one d20" — the count before the `d` is optional.
+After the first split, that just means the left piece is an empty string `""`, and empty means 1.
+
+**Return a dict, not a number.** The obvious design is `roll_notation("2d6+3") → 10` — total
+only. But at a real table nobody says "10"; they say *"I rolled a 4 and a 3, plus 3 — 10!"* The
+individual dice are the drama. So we return the whole story:
+
+```python
+{"total": 10, "rolls": [4, 3], "modifier": 3, "notation": "2d6+3"}
 ```
 
-**Reporting the whole story.** At a real table nobody says just "9." They say *"I rolled a 4 and
-a 2, plus 3 — that's 9!"* The individual dice are half the fun (and later, the UI will want to
-show them). A bare `int` can't carry all that — so `roll_notation` returns a **Dictionary**. You
-know dictionaries from Python; GDScript's look almost identical:
-
-```gdscript
-return {
-    "total": total,          # the number that matters: 9
-    "rolls": rolls,          # each die as it landed: [4, 2]
-    "modifier": modifier,    # the flat bonus: 3
-    "notation": notation,    # what was asked: "2d6+3"
-}
-```
-
-Callers grab what they need: `result["total"]` to resolve damage, `result["rolls"]` to animate
-dice. This exact shape — *return the story, not just the answer* — repeats in the next lesson.
+The caller that only wants the number takes `result["total"]` and moves on — but when the
+narration log arrives in M5 and the attack rolls in M6, they'll want to *show* the dice, and the
+story will already be traveling with the number. Designing return values for your future callers
+is a habit worth building early.
 
 ## 👀 See it
 
-Trace `"2d6+3"` through the plan by hand before coding it:
+The parse of `"2d6+3"`, step by step:
 
-1. Is there a `+`? Yes → split on it: dice part `"2d6"`, modifier `3`.
-2. Split `"2d6"` on `"d"` → count `2`, sides `6`.
-3. Roll `Dice.roll(6)` twice (there's your 1.1 function again), collecting into an array.
-4. Total = the rolls added up + the modifier. Package the Dictionary.
+```
+"2d6+3"  --split("d")-->  ["2", "6+3"]           count part: "2"
+"6+3"    --split("+")-->  ["6", "3"]             sides: "6", modifier: "3"
+int()s   -->  count=2, sides=6, modifier=3
+roll twice --> rolls=[4, 3]   total = 4 + 3 + 3 = 10
+```
 
-Now trace `"d20"` through the same steps and watch step 2 misbehave — that's your edge case.
+And `"d20"`: split gives `["", "20"]` — empty count, so count is 1, sides 20, modifier 0.
 
 ## ⌨️ Your turn
 
-1. In `scripts/dice.gd`, add `func roll_notation(notation: String) -> Dictionary:`.
-2. Handle the modifier first: if the notation `contains("+")`, split on it — dice part on the
-   left, modifier on the right (`to_int()` it). No `+`? Modifier is 0.
-3. Split the dice part on `"d"` to get the count and the sides.
-4. **Edge case:** for `"d20"`, the piece before the `d` is the *empty string* `""` — and
-   `"".to_int()` gives `0`, which would roll zero dice. Catch that and make the count 1.
-5. Loop `count` times, calling your own `roll(sides)`, appending each result to an array.
-6. Return the Dictionary with the four keys from 🧠 — exact key names matter, later code will
-   rely on them: `total`, `rolls`, `modifier`, `notation`.
-7. Verify headless, same trick as 1.1 — a temporary `_ready()` printing a few different calls:
-   ```gdscript
-   print(roll_notation("2d6+3"))
-   print(roll_notation("d20"))
-   print(roll_notation("1d4"))
-   ```
-8. Check each printed Dictionary like a rules lawyer: is `total` inside the possible range?
-   (`2d6+3` can only be 5–15. `d20` is 1–20. `1d4` is 1–4.) Does `rolls` have the right *number*
-   of dice in it? Do the rolls plus modifier actually add up to the total? Run a few times, then
-   delete the temporary `_ready()`.
+1. In `src/dice.py`, add `roll_notation(text)`. Parse in this order: split on `"d"`, then check
+   whether the right-hand piece contains a `"+"` and split again if so.
+2. Handle the two optional parts: empty count → `1`; no `+` at all → modifier `0`.
+3. Roll `count` times **using your own `roll(sides)`** — collect the rolls in a list (a loop and
+   `.append()`, or a list comprehension if you're feeling fancy).
+4. Return the four-key dict: `total`, `rolls`, `modifier`, `notation` (echo back the input text —
+   callers will want to display it).
+5. Extend the self-test block: feed it several notations — at least `"d20"`, `"2d6+3"`,
+   `"3d8"` — printing the full dict for each. Check each total lands in its possible range
+   (`2d6+3` can only be 5–15; `d20` only 1–20).
 
 **Hints**
-- `split()` returns an array of Strings — even `"2"` needs `to_int()` before you can count with it.
-- `append()` adds to an array; you already used it in the Frieren project.
-- Declare the rolls array with a type: `var rolls: Array[int] = []` — an array that only holds
-  ints. New syntax, same spirit as `-> int`.
-- **Your call — one small self-directed design decision:** support `"-"` too (`"1d20-2"`), or
-  leave it until a monster actually needs it? Both are defensible; if you skip it, leave a
-  one-line `# TODO` so future-you isn't surprised.
+- `split("d")` on `"d20"` gives `["", "20"]` — and `int("")` **crashes**. Check for the empty
+  string *before* converting.
+- An easy way to check for the modifier: `"+" in right_part`.
+- The total is `sum(rolls) + modifier` — resist adding the modifier per-die; it's added **once**
+  (same rule as advantage in 0.2: the modifier never multiplies).
+- **Your call:** should `"2d6-1"` work too? Negative modifiers are rarer in the books but real.
+  Supporting `-` is a small extra split-and-think — add it now or leave a `# TODO`. Your dice
+  bag, your ruling.
 
 ## ✅ Done when
 
-`roll_notation("2d6+3")`, `roll_notation("d20")`, and `roll_notation("1d4")` each print a
-Dictionary whose rolls are in range, whose rolls + modifier equal its total — and `"d20"` rolls
-exactly one die.
+The self-test prints a sensible dict for `"d20"`, `"2d6+3"`, and `"3d8"`, every total sits
+inside its possible range across several runs, and `rolls` shows the individual dice.
 
 Tell Claude **"done with 1.2"**.
 

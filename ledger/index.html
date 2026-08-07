@@ -139,7 +139,7 @@
 <div class="wrap">
   <header>
     <h1>🎲 The Adventurer's Table — Campaign Ledger</h1>
-    <p class="sub">Building a D&amp;D tutorial app where the computer is the Dungeon Master — and learning to play along the way.</p>
+    <p class="sub">Building a D&amp;D tutorial app from the ground up — no game engine — where the computer is the Dungeon Master, and learning to play (then to DM) along the way.</p>
     <p class="meta" id="meta"></p>
   </header>
   <div class="bar"><i id="fill"></i></div>
@@ -173,13 +173,15 @@
   <ul class="toc">
     <li><a href="#ch1"><span class="chnum">Chapter I</span> Session Zero — the Rules of the Table</a></li>
     <li><a href="#ch2"><span class="chnum">Chapter II</span> The Dice Bag</a></li>
-    <li><a href="#ch3"><span class="chnum">Chapter III</span> The Party</a></li>
-    <li><a href="#ch4"><span class="chnum">Chapter IV</span> The Battle Map</a></li>
-    <li><a href="#ch5"><span class="chnum">Chapter V</span> The Dungeon Master</a></li>
-    <li><a href="#ch6"><span class="chnum">Chapter VI</span> Combat, by the Book</a></li>
-    <li><a href="#ch7"><span class="chnum">Chapter VII</span> The Tutorial Campaign</a></li>
-    <li><a href="#ch8"><span class="chnum">Chapter VIII</span> The Campaign Generator</a></li>
-    <li><a href="#ch9"><span class="chnum">Chapter IX</span> The DM's Chair</a></li>
+    <li><a href="#ch3"><span class="chnum">Chapter III</span> The Game Loop &amp; the Screen</a></li>
+    <li><a href="#ch4"><span class="chnum">Chapter IV</span> The Party</a></li>
+    <li><a href="#ch5"><span class="chnum">Chapter V</span> The Battle Map</a></li>
+    <li><a href="#ch6"><span class="chnum">Chapter VI</span> The Dungeon Master</a></li>
+    <li><a href="#ch7"><span class="chnum">Chapter VII</span> Combat, by the Book</a></li>
+    <li><a href="#ch8"><span class="chnum">Chapter VIII</span> The Tutorial Campaign</a></li>
+    <li><a href="#ch9"><span class="chnum">Chapter IX</span> The Campaign Generator</a></li>
+    <li><a href="#ch10"><span class="chnum">Chapter X</span> The DM's Chair</a></li>
+    <li><a href="#ch11"><span class="chnum">Chapter XI</span> Ship It</a></li>
   </ul>
 
   <div class="divider">
@@ -270,84 +272,99 @@ const LEDGER = {
   now: "Lesson 0.1 — What D&D actually is",
   milestones: [
     { id:"M0", title:"Session Zero",
-      goal:"Learn the game before coding it — and set the table (the Godot project).",
+      goal:"Learn the game before coding it — and set the table (Python, a venv, a window).",
       lessons:[
         { id:"0.1", title:"What D&D actually is — the DM, the players, the loop of play", status:"current" },
         { id:"0.2", title:"The d20 core — checks, DCs, advantage & disadvantage", status:"todo" },
         { id:"0.3", title:"Reading a character sheet — abilities, modifiers, HP, AC", status:"todo" },
         { id:"0.4", title:"Play a scene on paper — Claude DMs, you play", status:"todo" },
-        { id:"0.5", title:"Create the Godot project — 2D this time", status:"todo" },
+        { id:"0.5", title:"Set the table — a virtualenv, Pygame, your first window", status:"todo" },
       ]},
     { id:"M1", title:"The Dice Bag",
-      goal:"The heart of D&D as an autoload everybody can reach.",
+      goal:"The heart of D&D as a pure-Python module, tested in the terminal.",
       lessons:[
-        { id:"1.1", title:"Roll a die — randi_range and the Dice singleton", status:"todo" },
+        { id:"1.1", title:"Roll a die — src/dice.py and the self-test block", status:"todo" },
         { id:"1.2", title:"Roll notation — parse \"2d6+3\" like the books write it", status:"todo" },
         { id:"1.3", title:"The check — roll vs DC, advantage & disadvantage in code", status:"todo" },
-        { id:"1.4", title:"The dice tray — a button, a roll, a result on screen", status:"todo" },
+        { id:"1.4", title:"The dice REPL — a tiny terminal dice tower", status:"todo" },
       ]},
-    { id:"M2", title:"The Party",
+    { id:"M2", title:"The Game Loop & the Screen",
+      goal:"What every engine hides, hand-written: the heartbeat of all games.",
+      lessons:[
+        { id:"2.1", title:"The heartbeat — events, update, draw, and the clock", status:"todo" },
+        { id:"2.2", title:"Drawing — surfaces, rects, blit, coordinates", status:"todo" },
+        { id:"2.3", title:"Words on screen — fonts and text rendering", status:"todo" },
+        { id:"2.4", title:"The mouse — clicks, hover, and a Button of your own", status:"todo" },
+        { id:"2.5", title:"The dice tray — your first real UI", status:"todo" },
+      ]},
+    { id:"M3", title:"The Party",
       goal:"Your favorite characters become game data.",
       lessons:[
-        { id:"2.1", title:"A hero as data — your first custom Resource", status:"todo" },
-        { id:"2.2", title:"The party of four — Stark, Frieren, Fern, Sein as .tres files", status:"todo" },
-        { id:"2.3", title:"The character sheet panel — a hero rendered as UI", status:"todo" },
-        { id:"2.4", title:"Tokens — hand-drawn top-down art for each hero", status:"todo" },
+        { id:"3.1", title:"A hero as data — dataclasses and hero JSON files", status:"todo" },
+        { id:"3.2", title:"The party of four — Stark, Frieren, Fern, Sein", status:"todo" },
+        { id:"3.3", title:"The character sheet panel — a hero on screen", status:"todo" },
+        { id:"3.4", title:"Tokens — hand-drawn art, loaded and blitted", status:"todo" },
       ]},
-    { id:"M3", title:"The Battle Map",
-      goal:"The dungeon you can see: tiles, movement, fog of war.",
+    { id:"M4", title:"The Battle Map",
+      goal:"The dungeon you can see — from a plain text file.",
       lessons:[
-        { id:"3.1", title:"Tiles & the TileMap — floors, walls, your own tileset", status:"todo" },
-        { id:"3.2", title:"Paint the tutorial dungeon — rooms, corridors, boss chamber", status:"todo" },
-        { id:"3.3", title:"Grid movement — the party token walks square by square", status:"todo" },
-        { id:"3.4", title:"Fog of war — rooms reveal themselves when entered", status:"todo" },
-        { id:"3.5", title:"Doors & chests — interactables on the map", status:"todo" },
+        { id:"4.1", title:"The map as text — walls & floors, loaded and drawn", status:"todo" },
+        { id:"4.2", title:"Design the tutorial dungeon — rooms, corridors, boss chamber", status:"todo" },
+        { id:"4.3", title:"Grid movement & the camera — the party walks, the view follows", status:"todo" },
+        { id:"4.4", title:"Fog of war — rooms reveal themselves when entered", status:"todo" },
+        { id:"4.5", title:"Doors & chests — interactables on the map", status:"todo" },
       ]},
-    { id:"M4", title:"The Dungeon Master",
+    { id:"M5", title:"The Dungeon Master",
       goal:"The scripted brain that runs the table.",
       lessons:[
-        { id:"4.1", title:"The DM's voice — narration log with typewriter effect", status:"todo" },
-        { id:"4.2", title:"The adventure as data — scenes in a campaign JSON", status:"todo" },
-        { id:"4.3", title:"Choices — the DM offers options, the player picks", status:"todo" },
-        { id:"4.4", title:"\"Give me a Perception check\" — checks branch the story", status:"todo" },
-        { id:"4.5", title:"Rule cards — the teaching layer", status:"todo" },
+        { id:"5.1", title:"The DM's voice — narration log with typewriter effect", status:"todo" },
+        { id:"5.2", title:"The adventure as data — scenes in a campaign JSON", status:"todo" },
+        { id:"5.3", title:"Choices — the DM offers options, the player picks", status:"todo" },
+        { id:"5.4", title:"\"Give me a Perception check\" — checks branch the story", status:"todo" },
+        { id:"5.5", title:"Rule cards — the teaching layer", status:"todo" },
       ]},
-    { id:"M5", title:"Combat, by the Book",
+    { id:"M6", title:"Combat, by the Book",
       goal:"Real 5e-lite combat on the battle map, with AI on both sides.",
       lessons:[
-        { id:"5.1", title:"Initiative — everyone rolls, an order forms", status:"todo" },
-        { id:"5.2", title:"The turn — move up to your speed, take one action", status:"todo" },
-        { id:"5.3", title:"The attack roll — d20 + modifier vs AC, then damage", status:"todo" },
-        { id:"5.4", title:"Monsters — stat blocks for goblins & friends", status:"todo" },
-        { id:"5.5", title:"Allies think for themselves — party member AI", status:"todo" },
-        { id:"5.6", title:"The enemy fights back — enemy AI, victory & defeat", status:"todo" },
+        { id:"6.1", title:"Initiative — everyone rolls, an order forms", status:"todo" },
+        { id:"6.2", title:"The turn — move up to your speed, take one action", status:"todo" },
+        { id:"6.3", title:"The attack roll — d20 + modifier vs AC, then damage", status:"todo" },
+        { id:"6.4", title:"Monsters — stat blocks for goblins & friends", status:"todo" },
+        { id:"6.5", title:"Allies think for themselves — party member AI", status:"todo" },
+        { id:"6.6", title:"The enemy fights back — enemy AI, victory & defeat", status:"todo" },
       ]},
-    { id:"M6", title:"The Tutorial Campaign",
+    { id:"M7", title:"The Tutorial Campaign",
       goal:"Writing the adventure itself — content, not engine.",
       lessons:[
-        { id:"6.1", title:"Act I — arrival, roleplay, and the hook", status:"todo" },
-        { id:"6.2", title:"Act II — into the dungeon", status:"todo" },
-        { id:"6.3", title:"Act III — the boss, the treasure, level 2", status:"todo" },
-        { id:"6.4", title:"Your first match — play it start to finish 🎉", status:"todo" },
+        { id:"7.1", title:"Act I — arrival, roleplay, and the hook", status:"todo" },
+        { id:"7.2", title:"Act II — into the dungeon", status:"todo" },
+        { id:"7.3", title:"Act III — the boss, the treasure, level 2", status:"todo" },
+        { id:"7.4", title:"Your first match — play it start to finish 🎉", status:"todo" },
       ]},
-    { id:"M7", title:"The Campaign Generator",
+    { id:"M8", title:"The Campaign Generator",
       goal:"Mode 2 — a DM that rolls up new adventures forever.",
       lessons:[
-        { id:"7.1", title:"Rooms from nothing — procedural dungeon layout", status:"todo" },
-        { id:"7.2", title:"Rolling on tables — encounters & treasure", status:"todo" },
-        { id:"7.3", title:"Quest madlibs — generated adventure hooks", status:"todo" },
-        { id:"7.4", title:"The generated DM — templated narration", status:"todo" },
-        { id:"7.5", title:"(Stretch) A DM that truly improvises — the Claude API", status:"todo" },
+        { id:"8.1", title:"Rooms from nothing — procedural dungeon layout", status:"todo" },
+        { id:"8.2", title:"Rolling on tables — encounters & treasure", status:"todo" },
+        { id:"8.3", title:"Quest madlibs — generated adventure hooks", status:"todo" },
+        { id:"8.4", title:"The generated DM — templated narration", status:"todo" },
+        { id:"8.5", title:"(Stretch) A DM that truly improvises — the Claude API", status:"todo" },
       ]},
-    { id:"M8", title:"The DM's Chair",
+    { id:"M9", title:"The DM's Chair",
       goal:"Mode 3 — you run the table, the computer plays the party.",
       lessons:[
-        { id:"8.1", title:"What a DM actually does — rulings, pacing, DM for Claude", status:"todo" },
-        { id:"8.2", title:"The crew arrives — Work-Hub guest heroes over HTTP", status:"todo" },
-        { id:"8.3", title:"CPU players — personality profiles play the party", status:"todo" },
-        { id:"8.4", title:"The DM screen — narrate, call checks, spring encounters", status:"todo" },
-        { id:"8.5", title:"Write your own campaign — a fresh adventure, yours", status:"todo" },
-        { id:"8.6", title:"Run the table — a full session as the DM 🎓", status:"todo" },
+        { id:"9.1", title:"What a DM actually does — rulings, pacing, DM for Claude", status:"todo" },
+        { id:"9.2", title:"The crew arrives — Work-Hub guest heroes over HTTP", status:"todo" },
+        { id:"9.3", title:"CPU players — personality profiles play the party", status:"todo" },
+        { id:"9.4", title:"The DM screen — narrate, call checks, spring encounters", status:"todo" },
+        { id:"9.5", title:"Write your own campaign — a fresh adventure, yours", status:"todo" },
+        { id:"9.6", title:"Run the table — a full session as the DM 🎓", status:"todo" },
+      ]},
+    { id:"M10", title:"Ship It",
+      goal:"From a thing that runs in a terminal to a real app.",
+      lessons:[
+        { id:"10.1", title:"One file to run — PyInstaller and bundling data", status:"todo" },
+        { id:"10.2", title:"A real app — your icon, a desktop entry, share it", status:"todo" },
       ]},
   ]
 };

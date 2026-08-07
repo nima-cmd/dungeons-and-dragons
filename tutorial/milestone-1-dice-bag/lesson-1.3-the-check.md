@@ -3,97 +3,84 @@
 > **Milestone 1 · Lesson 3 of 4**
 
 ## 🎯 Goal
-Code the single most important move in D&D — the ability check — as `Dice.check(...)`, including
-advantage and disadvantage.
+Turn lesson 0.2's universal rule into code: `check(modifier, dc, advantage=0)` rolls the d20
+(or two), applies the modifier, and answers success or fail — the single function the whole DM
+will lean on.
 
-## 🧠 New idea: the d20 check becomes one function
+## 🧠 New idea: default parameter values (and the check, as code)
 
-**The tabletop rule, from lesson 0.2, now heading into code.** When the outcome of something is
-uncertain — picking a lock, spotting an ambush, persuading a guard — the DM calls for a check:
+First, the tabletop rule you already know, restated as an algorithm:
 
-> Roll a d20, add your ability **modifier**, and compare against the **DC** (Difficulty Class)
-> the DM set. **Meet or beat** the DC and you succeed. A DC 12 with a +3 modifier: rolling 9 or
-> higher on the die wins.
+1. Roll a d20 — **twice** if advantage or disadvantage applies, once otherwise.
+2. Advantage keeps the **higher** die; disadvantage keeps the **lower**.
+3. Add the modifier **once**, to the kept die.
+4. Total **meets or beats** the DC → success.
 
-And when circumstances tilt the odds, the dice themselves show it:
+We'll encode advantage as a number: `-1` disadvantage, `0` normal, `+1` advantage. Three states,
+and the sign reads like the rule ("advantage is the plus one"). It also gives the DM engine an
+easy default: most checks are plain.
 
-- **Advantage** (something's helping you): roll **two** d20s, keep the **higher**.
-- **Disadvantage** (something's against you): roll two, keep the **lower**.
+Which brings us to the Python idea: **default parameter values.** Write
 
-Every ingredient maps straight onto a parameter:
-
-```gdscript
-func check(modifier: int, dc: int, advantage: int = 0) -> Dictionary:
+```python
+def check(modifier, dc, advantage=0):
 ```
 
-- `advantage` is a three-way flag: `+1` advantage, `0` normal, `-1` disadvantage.
-- The `= 0` is a **default parameter value** — callers who don't mention it get a normal check,
-  so the common case reads clean: `Dice.check(3, 12)`.
-- "Keep the higher/lower" is built in: `max(a, b)` returns the bigger of two numbers, `min(a, b)`
-  the smaller. Two rolls, one `max()` — that *is* advantage.
+and the `=0` means callers may simply omit that argument: `check(3, 15)` is a plain check,
+`check(3, 15, 1)` rolls with advantage. Defaults are how a function says "here's the common
+case — only speak up when you differ." (You've been *using* this all along: `print()` has a
+default `end="\n"`.) One rule: parameters with defaults come after the ones without.
 
-Like 1.2, the result is a Dictionary that tells the story — `success` answers the DM's question,
-but `rolls` keeps both dice so the UI can someday show the sad discarded 18 of a disadvantage roll:
+Picking the kept die is a one-liner you already know from math class: `max()` of the two rolls
+for advantage, `min()` for disadvantage.
 
-`{ "success": bool, "roll": the kept d20, "rolls": [both dice], "total": roll + modifier, "dc": dc }`
+And like 1.2, return the story, not a verdict — a dict with `success`, `roll` (the kept die),
+`rolls` (all dice thrown, one or two), `total`, and `dc`. "Fern rolled 8 and 14, kept 14,
++2 makes 16 vs DC 15 — success!" needs every one of those keys.
 
-**What NOT to code (a real 5e distinction):** you may have heard a natural 20 always succeeds
-and a natural 1 always fails. In real 5e that rule belongs to **attack rolls** — on ability
-checks, a nat 20 is just 20 + modifier. If it can't reach the DC, you still fail. Resist adding
-nat-20 handling here; it arrives in M5 with attacks, where it earns crits (and a rule card).
+**A rules line in the sand (important):** you might itch to make a natural 20 auto-succeed and
+a natural 1 auto-fail here. **Resist.** In real 5e that specialness belongs to **attack rolls**,
+not ability checks — a nat 20 on a climb check is just 20-plus-modifier, and if the DC is 30 you
+still fall. It *feels* wrong (table folklore is strong) but it's the actual rule, and we're
+teaching the actual rules. Attacks get their crit logic in M6, and this distinction gets a rule
+card in M5.
 
 ## 👀 See it
 
-One disadvantage check, played out: `check(3, 12, -1)` → the d20s land **14** and **6** →
-disadvantage keeps the lower, **6** → total 6 + 3 = **9** → 9 vs DC 12 → **failure**. Result:
-
-```gdscript
-{ "success": false, "roll": 6, "rolls": [14, 6], "total": 9, "dc": 12 }
-```
-
-That 14 would have made it. Disadvantage *hurts* — and in a minute you'll measure exactly how much.
+Why two dice matter, in numbers: a plain d20 rolls 11-or-better **50%** of the time. Roll twice
+and keep the higher, and at least one hits 11+ about **75%** of the time; keep the lower and it
+drops to about **25%**. Advantage isn't a small nudge — it's the DM's heaviest lever. Your
+self-test below will watch these numbers come out of *your own function*.
 
 ## ⌨️ Your turn
 
-1. In `scripts/dice.gd`, add `check` with the exact signature from 🧠.
-2. Always roll **two** d20s into a `rolls` array (using your own `roll(20)`). Then pick the kept
-   roll: `advantage > 0` → `max` of the two, `advantage < 0` → `min`, otherwise the first roll.
-   (Rolling two even for a normal check keeps the code straight-line simple — the second die
-   just never gets looked at.)
-3. Compute the total, compare against the DC — remember, **meet or beat**: which comparison
-   operator makes an exact tie a success?
-4. Return the Dictionary with all five keys: `success`, `roll`, `rolls`, `total`, `dc`.
-5. Now verify with *statistics*, the same trick as the Frieren dice lesson — one check proves
-   nothing, a thousand show the shape. Temporary `_ready()`:
-   ```gdscript
-   for adv in [-1, 0, 1]:
-       var wins := 0
-       for i in 1000:
-           if check(3, 12, adv)["success"]:
-               wins += 1
-       print("advantage %d: %d / 1000" % [adv, wins])
-   ```
-   Run headless (same command as 1.1) and read the three lines.
-6. Sanity-check the math: a +3 vs DC 12 needs a 9+ on the die — 12 winning faces of 20, so the
-   normal row should sit near **600**/1000, advantage near **840**, disadvantage near **360**.
-   Within a few dozen of those is a pass. Then delete the temporary code.
+1. In `src/dice.py`, add `check(modifier, dc, advantage=0)`.
+2. Inside: roll one d20 with your `roll(20)` — or two, when `advantage` isn't 0 — and collect
+   whatever you rolled into a `rolls` list.
+3. Pick the kept die: `max(rolls)` when advantage is positive, `min(rolls)` when negative,
+   the lone roll otherwise.
+4. Compute the total and the verdict — remember **meet or beat**: `>=`, not `>`.
+5. Return the dict: `success`, `roll`, `rolls`, `total`, `dc`.
+6. Extend the self-test — and this one verifies by **statistics**, because a single random result
+   can't prove anything. For each of `advantage` in `-1, 0, 1`: run `check(0, 11, ...)` **1000
+   times** in a loop, count the successes, print the count.
+7. Run it a few times. The three counts should sit near **250 / 500 / 750** — watching the rate
+   climb as advantage goes from −1 to +1 *is* the proof that your `max()`/`min()` logic works.
 
 **Hints**
-- `advantage: int = 0` — default values only work from the *end* of the parameter list, which is
-  exactly why `advantage` sits last.
-- Getting ~1000 successes on the normal row? Peek at your comparison — `>` instead of `>=` (or
-  the reverse) is the classic meet-or-beat bug, and the statistics catch it instantly. That's
-  why we test this way.
-- Where do 840 and 360 come from? Advantage fails only if *both* dice fail: 0.4 × 0.4 = 0.16 →
-  84% success. Disadvantage succeeds only if both succeed: 0.6 × 0.6 = 0.36. Rolling two dice
-  changes the odds a lot more than a +1 or +2 ever could — that's why players beg for advantage.
+- `success` should be an honest `True`/`False` — the comparison `total >= dc` already *is* one;
+  no `if/else` needed for that key.
+- Counts wobble — 480 or 763 is fine; 100 runs would wobble too much, which is why we do 1000.
+  If "normal" prints ~500 but advantage *also* prints ~500, two dice aren't actually being
+  rolled; if advantage prints ~250, your `max`/`min` are swapped.
+- Keep the 1.1 and 1.2 self-tests in the block above this one — the module's demo grows with it.
 
 ## ✅ Done when
 
-The three headless lines land near 360 / 600 / 840 out of 1000, in that order — disadvantage
-demonstrably hurts, advantage demonstrably helps — and the temporary loop is deleted.
+The self-test's three counts land near 250 / 500 / 750 out of 1000, run after run. Your dice
+bag now enforces the same universal rule you learned at the (paper) table in 0.2.
 
 Tell Claude **"done with 1.3"**.
 
 ---
-**Next:** Lesson 1.4 — The dice tray: a button, a roll, a result on screen.
+**Next:** Lesson 1.4 — The dice REPL: a tiny terminal dice tower, yours forever.

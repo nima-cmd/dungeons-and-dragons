@@ -63,7 +63,7 @@ Still no code — this is a dice workout in chat.
    DC 13", "roll `2d6+3` damage") and Claude rolls and shows the math. Try a few, including one
    with advantage.
 3. Optional stretch: ask Claude why advantage is worth roughly **+3 to +5** rather than a fixed
-   bonus — a lovely bit of dice math you'll meet again when testing `Dice.check()`.
+   bonus — a lovely bit of dice math you'll meet again when testing `check()` in `src/dice.py`.
 
 **Hints**
 - The classic mistake: success is **meet or beat** — a total *equal* to the DC succeeds.

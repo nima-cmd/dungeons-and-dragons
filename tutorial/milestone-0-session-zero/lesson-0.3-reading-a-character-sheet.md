@@ -26,7 +26,7 @@ is the **modifier**:
 So 16 → +3, 12 → +1, 10 → +0, 8 → −1. The rounding matters for odd scores: 15 gives 2.5, which
 rounds **down** to +2 (and 8 gives −1: −2 ÷ 2 = −1 exactly). Yesterday's "d20 + modifier vs DC"
 — *this* is where that modifier comes from. (Rounding-toward-negative-infinity will come back
-when we code this: GDScript's integer division and `floor()` behave differently for negatives.)
+when we code this — though Python's `//` handles negatives correctly, we'll still prove it.)
 
 **The defensive numbers.**
 

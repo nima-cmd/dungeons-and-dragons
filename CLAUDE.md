@@ -4,10 +4,13 @@ Auto-loaded by Claude Code. A fresh session here starts fully caught up.
 
 ## What this project is
 
-**The Adventurer's Table** — a D&D tutorial app where the computer is the Dungeon Master. Two
-modes: a hand-scripted tutorial campaign that teaches the real 5e core rules while you play, and
-a procedural campaign generator for endless new adventures. Full scope contract: `DESIGN.md`.
-Built in **Godot 4 (2D, top-down battle map)**.
+**The Adventurer's Table** — a D&D tutorial app where the computer is the Dungeon Master. Three
+modes: a hand-scripted tutorial campaign that teaches the real 5e core rules while you play, a
+procedural campaign generator for endless new adventures, and a DM mode where the user runs the
+table for a CPU-played party. Full scope contract: `DESIGN.md`.
+Built **from the ground up in Python 3.12 + Pygame — deliberately NO game engine** (user's
+choice, 2026-08-06: hand-written game loop/renderer/UI; his Godot learning continues separately
+in the Frieren repo). Ships as a standalone executable via PyInstaller (M10).
 
 ## How to work on this (IMPORTANT — working agreement)
 
@@ -27,64 +30,67 @@ Built in **Godot 4 (2D, top-down battle map)**.
 
 ## Audience calibration (confirmed across projects)
 
-- New to programming overall, but has **completed Frieren RPG tracks 1–4** (Godot editor, nodes &
-  scenes, GDScript basics, signals, Control-node UI, turn-based battle logic, Blender→glb) and the
-  **tablet-tool tutorial** (terminal, Python basics, dictionaries, JSON, config-vs-code).
-- So: don't re-teach variables or "what is a node" — do fully teach everything new (2D nodes,
-  TileMap, Resources, state machines, procedural generation, HTTP/APIs) from scratch.
+- New to programming overall, but has completed the **tablet-tool tutorial** (terminal, Python
+  basics, dictionaries, JSON, config-vs-code, running scripts) and **Frieren RPG tracks 1–4**
+  (game-state thinking, turn-based battle logic, UI concepts — in Godot, which this project
+  deliberately does NOT use).
+- So: don't re-teach variables/functions/dicts/JSON — do fully teach everything new (all of
+  Pygame, the game loop, rendering, dataclasses, venv/pip, state machines, game AI, procedural
+  generation, HTTP/APIs, packaging) from scratch.
 - **Bite-sized micro-lessons**: one idea each, a few lines of code, same 🎯🧠👀⌨️✅ shape as
   tablet-tool. Small code snippets to introduce brand-new syntax are fine; complete solutions are not.
 - D&D experience: **one game played, still learning.** Rules are teaching content, not background.
 
-## Environment (verified facts — from the Frieren project, same machine)
+## Environment (verified facts — same machine as the other projects)
 
-- Pop!_OS 24.04, RTX 3070. **Godot 4.7 via Flatpak**; run headless with
-  `flatpak run org.godotengine.Godot --headless --path . --quit-after N <scene>` for cheap
-  verification (pair with temporary `print()`s).
-- Blender via Flatpak, Industry Compatible keymap (Maya-trained user) — see
-  `~/first-game-frieren-rpg/curriculum/quick-reference.md` for the full verified-quirks table.
-- Godot's built-in script editor is the editor of choice (VS Code external editing parked).
-- XP-Pen tablet fully working under the XFCE/X11 session (the tablet-tool project's whole story).
+- Pop!_OS 24.04, RTX 3070, Python 3.12. **PEP 668 applies** (externally-managed environment):
+  system-wide `pip install` is blocked — the project uses a virtualenv at `.venv/` (gitignored),
+  created in lesson 0.5. Deps: `pygame`, `requests`, `pyinstaller` (dev).
+- Run: `python3 -m src.main` (venv active). Cheap verification: `python3 -m src.main --smoke`
+  (~60 frames then quit, taught in 2.1) + temporary prints; pure-logic modules self-test via
+  `python3 -m src.dice` style `__main__` blocks (taught in 1.1).
+- XP-Pen tablet fully working under the XFCE/X11 session (the tablet-tool project's whole
+  story) — used for all original art.
+- The user edits code in VS Code (Claude extension) or any editor — no engine editor anymore.
 
 ## Architecture contract (canonical names — lessons and code must agree)
 
-- **This repo is the Godot project root** (`project.godot` created in lesson 0.5, like the
-  Frieren repo). Folders: `scenes/`, `scripts/`, `data/`, `assets/tokens/`, `assets/tiles/`,
-  plus `tutorial/` and `ledger/` for the curriculum itself.
-- `scripts/dice.gd` — **autoload singleton `Dice`**: `roll(sides)`, `roll_notation(text)`
-  (parses `"2d6+3"`), `check(modifier, dc, advantage)` returning success + the rolls.
-- `scripts/hero.gd` — `class_name Hero extends Resource`: hero name, character class, the six
-  ability scores, `max_hp`/`hp`, `ac`, `speed` (squares), `skills`, `is_player_controlled`.
-  The four party members live as `.tres` files in `data/party/`.
-- `data/monsters.json` — monster stat blocks (SRD-derived, simplified).
-- `data/campaign/tutorial_campaign.json` — the scripted adventure: an array of scenes
-  `{id, narration, choices, check, encounter, next}`.
-- `data/rule_cards.json` — the teaching layer: rule id → title + explanation (+ "full tabletop
-  rule" note where we simplified).
-- `scenes/main_menu.tscn` (mode select) · `scenes/adventure.tscn` (TileMap dungeon + UI:
-  narration log, party panel, dice tray) · `scenes/token.tscn` (one hero/monster on the grid).
-- `scripts/dm.gd` — the DM engine: loads campaign data, walks scenes, emits signals the UI
-  listens to. `scripts/combat.gd` — initiative queue + turn loop, on the dungeon grid.
-- `scripts/ally_ai.gd` / `scripts/enemy_ai.gd` — priority-rule action pickers.
-- `scripts/dungeon_generator.gd` + `data/tables/` (encounter/treasure/quest tables) — Mode 2.
-- **Mode 3 (DM's Chair, M8):** `scripts/player_ai.gd` (CPU players pick story choices via
-  personality weights added to Hero), `scenes/dm_screen.tscn` + `scripts/dm_screen.gd` (live DM
-  controls: ad-lib narration, call checks with chosen DC, spring encounters).
-- **Work-Hub crew integration (lesson 8.2):** guest heroes come from the user's
-  `nima-cmd/Work-Hub` GitHub repo. Contract: that repo publishes `docs/crew.json` (derived from
-  its `src/model/characters.js` — id/name/universe; the lesson has the user add that export);
-  this game fetches it via HTTPRequest from raw.githubusercontent.com, caches to
-  `data/crew.json`, and casts members via `data/crew_casting.json` (crew id → class template) +
-  `data/class_templates.json` (baseline stats per class). Read-only, never Work-Hub's code —
-  same philosophy as Work-Hub's own `docs/SHARED_DATA_PROTOCOL.md`. Guest tokens: original
-  hand-drawn art or a generic guest token — NEVER the copyrighted images in Work-Hub's assets.
-- Grid combat rules (5e-lite): move up to speed then one action; attack = `d20 + mod vs AC` then
-  damage dice; skills have uses-per-battle; 0 HP = down (no death saves in v1). Simplifications
-  are documented in `DESIGN.md` and get rule cards in-game.
+Full detail (module signatures, map legend, canonical stats/skills/monsters, 5e-lite rules):
+**`tutorial/authoring-spec.md` — the series bible. Keep it and this section in sync.**
+
+- Layout: `src/` (the game package), `data/`, `assets/tokens|tiles|portraits/`, plus
+  `tutorial/` and `ledger/` for the curriculum. `.venv/` and `__pycache__/` gitignored.
+- `src/main.py` — entry point: pygame init, THE game loop, `--smoke` flag; gains the main menu
+  + screen switching in M7. `src/ui.py` — `draw_text`, `Button`, `NarrationLog` (typewriter).
+  `src/adventure.py` — the adventure screen (born 5.1); `src/menu.py` — the title screen (7.4).
+- `src/dice.py` — `roll(sides)`, `roll_notation("2d6+3") -> dict`,
+  `check(modifier, dc, advantage=0) -> dict`.
+- `src/hero.py` — `@dataclass Hero` (name, character_class, `scores` dict STR–CHA, max_hp, hp,
+  ac, speed (squares), skills, personality, is_player_controlled, token, portrait) +
+  `modifier(score)` + `load_party()`. Party lives in `data/party/*.json`.
+- `src/dungeon.py` — ASCII maps (`data/maps/<name>.txt`: `#` wall, `.` floor, `+`/`/` doors,
+  `@` start) + sidecar `<name>.json` (rooms, interactables, encounters); walkability, fog,
+  camera.
+- `src/dm.py` — the DM engine: scene state machine over `data/campaign/*.json`
+  (`{id, narration, choices, check, encounter, trigger, next}`); `data/rule_cards.json` — the
+  teaching layer. `src/combat.py` — initiative + turn loop on the map grid;
+  `data/monsters.json` stat blocks.
+- `src/ally_ai.py` / `src/enemy_ai.py` — priority-rule action pickers; `src/player_ai.py` —
+  CPU players pick story choices via personality weights (Mode 3).
+- `src/generator.py` + `data/tables/` — Mode 2. `src/dm_screen.py` — Mode 3 live DM controls.
+- **Work-Hub crew integration (M9):** Work-Hub publishes `docs/crew.json` (the user adds that
+  export there, derived from its `src/model/characters.js`); `src/crew.py` fetches it with
+  `requests` from raw.githubusercontent.com, caches to `data/crew.json`, casts via
+  `data/crew_casting.json` + `data/class_templates.json`. Read-only, never Work-Hub's code —
+  same philosophy as Work-Hub's `docs/SHARED_DATA_PROTOCOL.md`. Its copyrighted character
+  images NEVER enter this repo — likeness art is hand-drawn by the user.
+- **M10 ships it:** PyInstaller one-file build (mind `sys._MEIPASS` resource paths), user-drawn
+  icon, desktop entry.
 
 ## Tutorial system (how this repo is organized)
 
-- `tutorial/` — 9 milestones, 44 bite-sized lessons. Map in `tutorial/README.md`.
+- `tutorial/` — 11 milestones, 51 bite-sized lessons. Map in `tutorial/README.md`; authoring
+  rules + canonical data in `tutorial/authoring-spec.md`.
 - `ledger/index.html` — two-tab progress ledger + grimoire (see working agreement above).
 - Game code lives at the repo root (it IS the Godot project). Starts empty on purpose; files are
   created lesson by lesson, by the user.
@@ -98,12 +104,9 @@ scaffolding. Current lesson: **0.1**.
 
 ## Status
 
-Scaffolding session (2026-08-06): `DESIGN.md`, this file, `tutorial/README.md`, all lessons, and
-the two-tab ledger authored; committed as the root commit. Same day: added M8 (The DM's Chair —
-Mode 3, user as DM, CPU party) and the Work-Hub crew integration. No game code exists yet —
-lesson 0.5 creates the Godot project.
-
-**Open question (user is deciding):** whether to build this WITHOUT a game engine (Python +
-Pygame, from-the-ground-up game loop) instead of Godot — assessment was given in the scaffolding
-session; the curriculum is Godot-shaped until the user chooses. If they choose Pygame, lessons
-get ported (concepts/structure survive; code specifics change).
+Scaffolding session (2026-08-06), three phases: (1) Godot-shaped curriculum authored and
+committed; (2) M8 DM mode + Work-Hub crew integration added; (3) **user chose Python + Pygame,
+no engine** — full re-scaffold to 11 milestones / 51 lessons, standalone-executable goal (M10),
+and character-interaction/romance added to the iteration-2 parked list (his request; kept out
+of the tutorial deliberately). The Godot draft lives in git history (`93a01df` and earlier).
+No game code exists yet — lesson 0.5 creates the venv and first window.
