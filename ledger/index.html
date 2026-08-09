@@ -6,17 +6,17 @@
 <title>The Adventurer's Table — Campaign Ledger</title>
 <style>
   :root{
-    --bg:#131015; --panel:#1c171e; --panel2:#221c25; --line:#302834;
-    --ink:#efe9f0; --muted:#b0a4b4; --faint:#7d7183;
-    --accent:#c95555; --done:#3fbf7f; --current:#e0a72e; --todo:#4f4757;
+    --bg:#101316; --panel:#171c21; --panel2:#1c2329; --line:#2a333c;
+    --ink:#eaeff3; --muted:#a7b4bf; --faint:#75828e;
+    --accent:#4a8fae; --done:#3fbf7f; --current:#e0a72e; --todo:#47525c;
     --shadow:0 1px 0 rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.35);
   }
   @media (prefers-color-scheme:light){
     :root{
-      --bg:#f8f5f1; --panel:#ffffff; --panel2:#faf7f3; --line:#e8e1d8;
-      --ink:#241c20; --muted:#6d6068; --faint:#998c93;
-      --accent:#b33f3f; --done:#1f9d63; --current:#c9820a; --todo:#d4cbc0;
-      --shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px rgba(50,30,20,.08);
+      --bg:#f4f6f7; --panel:#ffffff; --panel2:#f7fafb; --line:#dde5e9;
+      --ink:#1d2429; --muted:#5f6c76; --faint:#8b98a2;
+      --accent:#33768f; --done:#1f9d63; --current:#c9820a; --todo:#ccd6dc;
+      --shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px rgba(20,40,50,.08);
     }
   }
   *{box-sizing:border-box}
@@ -58,6 +58,52 @@
   ul.lessons{list-style:none;margin:0;padding:0}
   ul.lessons li{display:flex;align-items:flex-start;gap:11px;padding:8px 10px;border-radius:9px}
   ul.lessons li.current{background:color-mix(in srgb,var(--current) 12%,transparent)}
+  ul.lessons li.hasreview{cursor:pointer}
+  ul.lessons li.hasreview:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .chev{flex:0 0 auto;color:var(--accent);font-size:12px;margin-top:3px;
+    transition:transform .18s ease;font-weight:700}
+  .chev.open{transform:rotate(90deg)}
+
+  /* ---------- lesson detail panel (the reviewable record) ---------- */
+  .detail{margin:2px 0 14px;padding:18px 20px;border:1px solid var(--line);
+    border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--panel2)}
+  .detail h4{margin:0 0 3px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent)}
+  .detail .when{color:var(--faint);font-size:12px;margin:0 0 16px}
+  .detail h5{margin:20px 0 8px;font-size:13.5px;color:var(--ink);
+    border-bottom:1px solid var(--line);padding-bottom:5px}
+  .detail p,.detail li{font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .detail ul{margin:6px 0;padding-left:20px}
+  .detail b{color:var(--ink)}
+  .caveat{background:color-mix(in srgb,var(--current) 13%,transparent);
+    border:1px solid color-mix(in srgb,var(--current) 45%,var(--line));
+    border-radius:9px;padding:12px 15px;margin:0 0 16px}
+  .caveat .ct{color:var(--current);font-weight:700;font-size:12px;letter-spacing:.05em;
+    text-transform:uppercase;display:block;margin-bottom:5px}
+  .caveat p{margin:0;font-size:13px}
+  .fix{background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));
+    border-radius:9px;padding:13px 16px;margin:8px 0}
+  .fix p{margin:0 0 8px}.fix p:last-child{margin:0}
+  table.meas{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+  table.meas th{text-align:left;color:var(--faint);font-weight:600;font-size:11.5px;
+    letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-bottom:1px solid var(--line)}
+  table.meas td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--muted)}
+  table.meas td.v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+  .ok{color:var(--done);font-weight:700}.no{color:var(--accent);font-weight:700}
+
+  /* ---------- image + annotation overlay ---------- */
+  .canvasbox{position:relative;margin:10px 0 6px;border:1px solid var(--line);
+    border-radius:9px;overflow:hidden;background:#fff;line-height:0}
+  .canvasbox img{width:100%;display:block}
+  .canvasbox img.ovl{position:absolute;inset:0;opacity:0;transition:opacity .2s ease}
+  .canvasbox.show img.ovl{opacity:1}
+  .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .tgl{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    font:600 12px/1 inherit;padding:7px 13px;border-radius:99px;cursor:pointer}
+  .tgl:hover{color:var(--ink)}
+  .tgl.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .fnote{color:var(--faint);font-size:11.5px;font-style:italic}
   .dot{flex:0 0 auto;width:18px;height:18px;border-radius:50%;margin-top:2px;
     border:2px solid var(--todo);position:relative}
   .done .dot{background:var(--done);border-color:var(--done)}
@@ -77,12 +123,21 @@
   .current .pill{background:var(--current);color:#1a1206}
   .done .pill{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}
   .todo .pill{background:var(--panel2);color:var(--faint);border:1px solid var(--line)}
+  /* a thread that runs alongside the spine rather than in sequence */
+  .parallel .dot{border-color:var(--accent);
+    background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 30%,transparent),
+      color-mix(in srgb,var(--accent) 30%,transparent) 3px,transparent 3px,transparent 6px)}
+  .parallel .pill{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+  /* gated on something earlier */
+  .locked{opacity:.62}
+  .locked .dot{border-style:dashed}
+  .locked .pill{background:var(--panel2);color:var(--faint);border:1px solid var(--line)}
   footer{color:var(--faint);font-size:12px;margin-top:34px;text-align:center;line-height:1.7}
   code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;
     padding:1px 5px;font-size:12.5px}
 
-  /* ---------- Grimoire tab — deliberately its own committed look (aged parchment), ---------- */
-  /* ---------- independent of the app shell's light/dark theme.                     ---------- */
+  /* ---------- Grimoire tab — its own committed look (aged parchment), ---------- */
+  /* ---------- independent of the app shell's light/dark theme.        ---------- */
   #tab-grimoire{
     --parch:#e9dbb8; --parch2:#f1e6c8; --edge:#8a6d43;
     --ink2:#3b2b20; --ink2-soft:#5c4632; --accent2:#7a3b2e; --gold:#93712f;
@@ -122,7 +177,7 @@
   .toc{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:6px}
   .toc a{color:var(--ink2);text-decoration:none;font-size:14px;display:flex;gap:8px}
   .toc a:hover{color:var(--accent2)}
-  .toc .chnum{margin:0;min-width:96px}
+  .toc .chnum{margin:0;min-width:110px}
   .unwritten{font-style:italic;color:var(--ink2-soft);font-size:13.5px}
   .footnote{margin-top:36px;text-align:center;font-style:italic;color:var(--ink2-soft);font-size:13px;
     line-height:1.7}
@@ -131,7 +186,7 @@
 <body>
 
 <div class="tabbar">
-  <button class="tabbtn active" data-tab="progress">🗺️ Progress</button>
+  <button class="tabbtn active" data-tab="progress">🎨 Progress</button>
   <button class="tabbtn" data-tab="grimoire">📜 Grimoire</button>
 </div>
 
@@ -271,101 +326,338 @@ const LEDGER = {
   updated: "2026-08-06",
   now: "Lesson 0.1 — What D&D actually is",
   milestones: [
-    { id:"M0", title:"Session Zero",
-      goal:"Learn the game before coding it — and set the table (Python, a venv, a window).",
-      lessons:[
-        { id:"0.1", title:"What D&D actually is — the DM, the players, the loop of play", status:"current" },
-        { id:"0.2", title:"The d20 core — checks, DCs, advantage & disadvantage", status:"todo" },
-        { id:"0.3", title:"Reading a character sheet — abilities, modifiers, HP, AC", status:"todo" },
-        { id:"0.4", title:"Play a scene on paper — Claude DMs, you play", status:"todo" },
-        { id:"0.5", title:"Set the table — a virtualenv, Pygame, your first window", status:"todo" },
-      ]},
-    { id:"M1", title:"The Dice Bag",
-      goal:"The heart of D&D as a pure-Python module, tested in the terminal.",
-      lessons:[
-        { id:"1.1", title:"Roll a die — src/dice.py and the self-test block", status:"todo" },
-        { id:"1.2", title:"Roll notation — parse \"2d6+3\" like the books write it", status:"todo" },
-        { id:"1.3", title:"The check — roll vs DC, advantage & disadvantage in code", status:"todo" },
-        { id:"1.4", title:"The dice REPL — a tiny terminal dice tower", status:"todo" },
-      ]},
-    { id:"M2", title:"The Game Loop & the Screen",
-      goal:"What every engine hides, hand-written: the heartbeat of all games.",
-      lessons:[
-        { id:"2.1", title:"The heartbeat — events, update, draw, and the clock", status:"todo" },
-        { id:"2.2", title:"Drawing — surfaces, rects, blit, coordinates", status:"todo" },
-        { id:"2.3", title:"Words on screen — fonts and text rendering", status:"todo" },
-        { id:"2.4", title:"The mouse — clicks, hover, and a Button of your own", status:"todo" },
-        { id:"2.5", title:"The dice tray — your first real UI", status:"todo" },
-      ]},
-    { id:"M3", title:"The Party",
-      goal:"Your favorite characters become game data.",
-      lessons:[
-        { id:"3.1", title:"A hero as data — dataclasses and hero JSON files", status:"todo" },
-        { id:"3.2", title:"The party of four — Stark, Frieren, Fern, Sein", status:"todo" },
-        { id:"3.3", title:"The character sheet panel — a hero on screen", status:"todo" },
-        { id:"3.4", title:"Tokens — hand-drawn art, loaded and blitted", status:"todo" },
-      ]},
-    { id:"M4", title:"The Battle Map",
-      goal:"The dungeon you can see — from a plain text file.",
-      lessons:[
-        { id:"4.1", title:"The map as text — walls & floors, loaded and drawn", status:"todo" },
-        { id:"4.2", title:"Design the tutorial dungeon — rooms, corridors, boss chamber", status:"todo" },
-        { id:"4.3", title:"Grid movement & the camera — the party walks, the view follows", status:"todo" },
-        { id:"4.4", title:"Fog of war — rooms reveal themselves when entered", status:"todo" },
-        { id:"4.5", title:"Doors & chests — interactables on the map", status:"todo" },
-      ]},
-    { id:"M5", title:"The Dungeon Master",
-      goal:"The scripted brain that runs the table.",
-      lessons:[
-        { id:"5.1", title:"The DM's voice — narration log with typewriter effect", status:"todo" },
-        { id:"5.2", title:"The adventure as data — scenes in a campaign JSON", status:"todo" },
-        { id:"5.3", title:"Choices — the DM offers options, the player picks", status:"todo" },
-        { id:"5.4", title:"\"Give me a Perception check\" — checks branch the story", status:"todo" },
-        { id:"5.5", title:"Rule cards — the teaching layer", status:"todo" },
-      ]},
-    { id:"M6", title:"Combat, by the Book",
-      goal:"Real 5e-lite combat on the battle map, with AI on both sides.",
-      lessons:[
-        { id:"6.1", title:"Initiative — everyone rolls, an order forms", status:"todo" },
-        { id:"6.2", title:"The turn — move up to your speed, take one action", status:"todo" },
-        { id:"6.3", title:"The attack roll — d20 + modifier vs AC, then damage", status:"todo" },
-        { id:"6.4", title:"Monsters — stat blocks for goblins & friends", status:"todo" },
-        { id:"6.5", title:"Allies think for themselves — party member AI", status:"todo" },
-        { id:"6.6", title:"The enemy fights back — enemy AI, victory & defeat", status:"todo" },
-      ]},
-    { id:"M7", title:"The Tutorial Campaign",
-      goal:"Writing the adventure itself — content, not engine.",
-      lessons:[
-        { id:"7.1", title:"Act I — arrival, roleplay, and the hook", status:"todo" },
-        { id:"7.2", title:"Act II — into the dungeon", status:"todo" },
-        { id:"7.3", title:"Act III — the boss, the treasure, level 2", status:"todo" },
-        { id:"7.4", title:"Your first match — play it start to finish 🎉", status:"todo" },
-      ]},
-    { id:"M8", title:"The Campaign Generator",
-      goal:"Mode 2 — a DM that rolls up new adventures forever.",
-      lessons:[
-        { id:"8.1", title:"Rooms from nothing — procedural dungeon layout", status:"todo" },
-        { id:"8.2", title:"Rolling on tables — encounters & treasure", status:"todo" },
-        { id:"8.3", title:"Quest madlibs — generated adventure hooks", status:"todo" },
-        { id:"8.4", title:"The generated DM — templated narration", status:"todo" },
-        { id:"8.5", title:"(Stretch) A DM that truly improvises — the Claude API", status:"todo" },
-      ]},
-    { id:"M9", title:"The DM's Chair",
-      goal:"Mode 3 — you run the table, the computer plays the party.",
-      lessons:[
-        { id:"9.1", title:"What a DM actually does — rulings, pacing, DM for Claude", status:"todo" },
-        { id:"9.2", title:"The crew arrives — Work-Hub guest heroes over HTTP", status:"todo" },
-        { id:"9.3", title:"CPU players — personality profiles play the party", status:"todo" },
-        { id:"9.4", title:"The DM screen — narrate, call checks, spring encounters", status:"todo" },
-        { id:"9.5", title:"Write your own campaign — a fresh adventure, yours", status:"todo" },
-        { id:"9.6", title:"Run the table — a full session as the DM 🎓", status:"todo" },
-      ]},
-    { id:"M10", title:"Ship It",
-      goal:"From a thing that runs in a terminal to a real app.",
-      lessons:[
-        { id:"10.1", title:"One file to run — PyInstaller and bundling data", status:"todo" },
-        { id:"10.2", title:"A real app — your icon, a desktop entry, share it", status:"todo" },
-      ]},
+    {
+      id: "M0",
+      title: "Session Zero",
+      goal: "Learn the game before coding it — and set the table (Python, a venv, a window).",
+      lessons: [
+        {
+          id: "0.1",
+          title: "What D&D actually is — the DM, the players, the loop of play",
+          status: "current"
+        },
+        {
+          id: "0.2",
+          title: "The d20 core — checks, DCs, advantage & disadvantage",
+          status: "todo"
+        },
+        {
+          id: "0.3",
+          title: "Reading a character sheet — abilities, modifiers, HP, AC",
+          status: "todo"
+        },
+        {
+          id: "0.4",
+          title: "Play a scene on paper — Claude DMs, you play",
+          status: "todo"
+        },
+        {
+          id: "0.5",
+          title: "Set the table — a virtualenv, Pygame, your first window",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M1",
+      title: "The Dice Bag",
+      goal: "The heart of D&D as a pure-Python module, tested in the terminal.",
+      lessons: [
+        {
+          id: "1.1",
+          title: "Roll a die — src/dice.py and the self-test block",
+          status: "todo"
+        },
+        {
+          id: "1.2",
+          title: "Roll notation — parse \"2d6+3\" like the books write it",
+          status: "todo"
+        },
+        {
+          id: "1.3",
+          title: "The check — roll vs DC, advantage & disadvantage in code",
+          status: "todo"
+        },
+        {
+          id: "1.4",
+          title: "The dice REPL — a tiny terminal dice tower",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M2",
+      title: "The Game Loop & the Screen",
+      goal: "What every engine hides, hand-written: the heartbeat of all games.",
+      lessons: [
+        {
+          id: "2.1",
+          title: "The heartbeat — events, update, draw, and the clock",
+          status: "todo"
+        },
+        {
+          id: "2.2",
+          title: "Drawing — surfaces, rects, blit, coordinates",
+          status: "todo"
+        },
+        {
+          id: "2.3",
+          title: "Words on screen — fonts and text rendering",
+          status: "todo"
+        },
+        {
+          id: "2.4",
+          title: "The mouse — clicks, hover, and a Button of your own",
+          status: "todo"
+        },
+        {
+          id: "2.5",
+          title: "The dice tray — your first real UI",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M3",
+      title: "The Party",
+      goal: "Your favorite characters become game data.",
+      lessons: [
+        {
+          id: "3.1",
+          title: "A hero as data — dataclasses and hero JSON files",
+          status: "todo"
+        },
+        {
+          id: "3.2",
+          title: "The party of four — Stark, Frieren, Fern, Sein",
+          status: "todo"
+        },
+        {
+          id: "3.3",
+          title: "The character sheet panel — a hero on screen",
+          status: "todo"
+        },
+        {
+          id: "3.4",
+          title: "Tokens — hand-drawn art, loaded and blitted",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M4",
+      title: "The Battle Map",
+      goal: "The dungeon you can see — from a plain text file.",
+      lessons: [
+        {
+          id: "4.1",
+          title: "The map as text — walls & floors, loaded and drawn",
+          status: "todo"
+        },
+        {
+          id: "4.2",
+          title: "Design the tutorial dungeon — rooms, corridors, boss chamber",
+          status: "todo"
+        },
+        {
+          id: "4.3",
+          title: "Grid movement & the camera — the party walks, the view follows",
+          status: "todo"
+        },
+        {
+          id: "4.4",
+          title: "Fog of war — rooms reveal themselves when entered",
+          status: "todo"
+        },
+        {
+          id: "4.5",
+          title: "Doors & chests — interactables on the map",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M5",
+      title: "The Dungeon Master",
+      goal: "The scripted brain that runs the table.",
+      lessons: [
+        {
+          id: "5.1",
+          title: "The DM's voice — narration log with typewriter effect",
+          status: "todo"
+        },
+        {
+          id: "5.2",
+          title: "The adventure as data — scenes in a campaign JSON",
+          status: "todo"
+        },
+        {
+          id: "5.3",
+          title: "Choices — the DM offers options, the player picks",
+          status: "todo"
+        },
+        {
+          id: "5.4",
+          title: "\"Give me a Perception check\" — checks branch the story",
+          status: "todo"
+        },
+        {
+          id: "5.5",
+          title: "Rule cards — the teaching layer",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M6",
+      title: "Combat, by the Book",
+      goal: "Real 5e-lite combat on the battle map, with AI on both sides.",
+      lessons: [
+        {
+          id: "6.1",
+          title: "Initiative — everyone rolls, an order forms",
+          status: "todo"
+        },
+        {
+          id: "6.2",
+          title: "The turn — move up to your speed, take one action",
+          status: "todo"
+        },
+        {
+          id: "6.3",
+          title: "The attack roll — d20 + modifier vs AC, then damage",
+          status: "todo"
+        },
+        {
+          id: "6.4",
+          title: "Monsters — stat blocks for goblins & friends",
+          status: "todo"
+        },
+        {
+          id: "6.5",
+          title: "Allies think for themselves — party member AI",
+          status: "todo"
+        },
+        {
+          id: "6.6",
+          title: "The enemy fights back — enemy AI, victory & defeat",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M7",
+      title: "The Tutorial Campaign",
+      goal: "Writing the adventure itself — content, not engine.",
+      lessons: [
+        {
+          id: "7.1",
+          title: "Act I — arrival, roleplay, and the hook",
+          status: "todo"
+        },
+        {
+          id: "7.2",
+          title: "Act II — into the dungeon",
+          status: "todo"
+        },
+        {
+          id: "7.3",
+          title: "Act III — the boss, the treasure, level 2",
+          status: "todo"
+        },
+        {
+          id: "7.4",
+          title: "Your first match — play it start to finish 🎉",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M8",
+      title: "The Campaign Generator",
+      goal: "Mode 2 — a DM that rolls up new adventures forever.",
+      lessons: [
+        {
+          id: "8.1",
+          title: "Rooms from nothing — procedural dungeon layout",
+          status: "todo"
+        },
+        {
+          id: "8.2",
+          title: "Rolling on tables — encounters & treasure",
+          status: "todo"
+        },
+        {
+          id: "8.3",
+          title: "Quest madlibs — generated adventure hooks",
+          status: "todo"
+        },
+        {
+          id: "8.4",
+          title: "The generated DM — templated narration",
+          status: "todo"
+        },
+        {
+          id: "8.5",
+          title: "(Stretch) A DM that truly improvises — the Claude API",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M9",
+      title: "The DM's Chair",
+      goal: "Mode 3 — you run the table, the computer plays the party.",
+      lessons: [
+        {
+          id: "9.1",
+          title: "What a DM actually does — rulings, pacing, DM for Claude",
+          status: "todo"
+        },
+        {
+          id: "9.2",
+          title: "The crew arrives — Work-Hub guest heroes over HTTP",
+          status: "todo"
+        },
+        {
+          id: "9.3",
+          title: "CPU players — personality profiles play the party",
+          status: "todo"
+        },
+        {
+          id: "9.4",
+          title: "The DM screen — narrate, call checks, spring encounters",
+          status: "todo"
+        },
+        {
+          id: "9.5",
+          title: "Write your own campaign — a fresh adventure, yours",
+          status: "todo"
+        },
+        {
+          id: "9.6",
+          title: "Run the table — a full session as the DM 🎓",
+          status: "todo"
+        }
+      ]
+    },
+    {
+      id: "M10",
+      title: "Ship It",
+      goal: "From a thing that runs in a terminal to a real app.",
+      lessons: [
+        {
+          id: "10.1",
+          title: "One file to run — PyInstaller and bundling data",
+          status: "todo"
+        },
+        {
+          id: "10.2",
+          title: "A real app — your icon, a desktop entry, share it",
+          status: "todo"
+        }
+      ]
+    }
   ]
 };
 /* ==========================  end editable block  ========================== */
@@ -381,7 +673,8 @@ const LEDGER = {
   document.getElementById("barlabel").textContent =
     done + " of " + all.length + " lessons complete (" + pct + "%)";
 
-  const STATUS = { done:"Done", current:"Now", todo:"To do" };
+  const STATUS = { done:"Done", current:"Now", todo:"To do",
+                   parallel:"Parallel", locked:"Locked" };
   const host = document.getElementById("milestones");
   for (const m of LEDGER.milestones){
     const md = m.lessons.filter(l => l.status === "done").length;
@@ -393,15 +686,87 @@ const LEDGER = {
       '<h2 class="mtitle">' + m.title + '</h2>' +
       '<span class="mcount">' + md + '/' + m.lessons.length + '</span></div>' +
       '<p class="mgoal">' + m.goal + '</p>' +
-      '<ul class="lessons">' + m.lessons.map(l =>
-        '<li class="' + l.status + '"><span class="dot"></span>' +
-        '<span class="lz"><span class="lid">' + l.id + '</span>' +
-        '<span class="ltitle">' + l.title + '</span>' +
-        (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
-        '</span><span class="pill">' + STATUS[l.status] + '</span></li>'
-      ).join("") + '</ul>';
+      '<ul class="lessons">' + m.lessons.map(l => {
+        const has = !!(l.review || l.work);
+        return '<li class="' + l.status + (has ? ' hasreview' : '') + '"' +
+          (has ? ' data-lesson="' + l.id + '"' : '') + '>' +
+          '<span class="dot"></span>' +
+          '<span class="lz"><span class="lid">' + l.id + '</span>' +
+          '<span class="ltitle">' + l.title + '</span>' +
+          (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
+          '</span>' +
+          (has ? '<span class="chev">&#9656;</span>' : '') +
+          '<span class="pill">' + STATUS[l.status] + '</span></li>' +
+          (has ? '<li class="detailrow" data-for="' + l.id + '" style="display:none;padding:0">' +
+                 renderDetail(l) + '</li>' : '');
+      }).join("") + '</ul>';
     host.appendChild(el);
   }
+
+  /* ---- the reviewable record for one lesson ---- */
+  function renderDetail(l){
+    const r = l.review, w = l.work;
+    let h = '<div class="detail" style="flex:1 1 auto">';
+    h += '<h4>Review — Lesson ' + l.id + '</h4>';
+    h += '<p class="when">' + (r && r.date ? 'reviewed ' + r.date : 'work in progress') + '</p>';
+
+    if (w && w.image){
+      const base = '../progress/' + w.folder + '/';
+      h += '<div class="ctrls">' +
+           (w.overlay ? '<button class="tgl" data-ovl="' + l.id + '">Show Claude\'s measurements</button>' : '') +
+           '<a class="tgl" href="' + base + w.image + '" target="_blank">Open full size</a>' +
+           '</div>';
+      h += '<div class="canvasbox" id="cv-' + l.id + '">' +
+           '<img src="' + base + w.image + '" alt="lesson ' + l.id + '">' +
+           (w.overlay ? '<img class="ovl" src="' + base + w.overlay + '" alt="annotations">' : '') +
+           '</div>';
+      if (w.caption) h += '<p class="fnote">' + w.caption + '</p>';
+    }
+
+    if (r && r.caveat)
+      h += '<div class="caveat"><span class="ct">⚠ Baseline integrity</span><p>' + r.caveat + '</p></div>';
+
+    if (r && r.measures && r.measures.length){
+      h += '<h5>Measurements</h5><table class="meas"><tr><th>What</th><th>Yours</th><th>Target</th><th>Note</th></tr>';
+      for (const m of r.measures){
+        const mark = m.ok === true ? '<span class="ok">✓</span> ' : m.ok === false ? '<span class="no">✗</span> ' : '';
+        h += '<tr><td>' + m.what + '</td><td class="v">' + m.got + '</td><td class="v">' + m.target +
+             '</td><td>' + mark + (m.note || '') + '</td></tr>';
+      }
+      h += '</table>';
+    }
+
+    if (r && r.working && r.working.length)
+      h += '<h5>What&rsquo;s working</h5><ul>' + r.working.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+
+    if (r && r.fix){
+      h += '<h5>The one fix — ' + r.fix.title + '</h5><div class="fix"><p>' + r.fix.body + '</p>' +
+           (r.fix.drill ? '<p>' + r.fix.drill + '</p>' : '') + '</div>';
+    }
+
+    if (r && r.forward && r.forward.length)
+      h += '<h5>Carried forward</h5><ul>' + r.forward.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+
+    return h + '</div>';
+  }
+
+  /* ---- expand / collapse + overlay toggle ---- */
+  document.addEventListener('click', function(ev){
+    const tgl = ev.target.closest('.tgl[data-ovl]');
+    if (tgl){
+      const box = document.getElementById('cv-' + tgl.dataset.ovl);
+      const on = box.classList.toggle('show');
+      tgl.classList.toggle('on', on);
+      tgl.textContent = on ? "Hide Claude's measurements" : "Show Claude's measurements";
+      return;
+    }
+    const li = ev.target.closest('li.hasreview');
+    if (!li) return;
+    const row = document.querySelector('li.detailrow[data-for="' + li.dataset.lesson + '"]');
+    const open = row.style.display === 'none';
+    row.style.display = open ? 'flex' : 'none';
+    li.querySelector('.chev').classList.toggle('open', open);
+  });
 })();
 
 /* ---------- tab switching ---------- */
