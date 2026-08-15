@@ -6,17 +6,17 @@
 <title>The Adventurer's Table — Campaign Ledger</title>
 <style>
   :root{
-    --bg:#101316; --panel:#171c21; --panel2:#1c2329; --line:#2a333c;
-    --ink:#eaeff3; --muted:#a7b4bf; --faint:#75828e;
-    --accent:#4a8fae; --done:#3fbf7f; --current:#e0a72e; --todo:#47525c;
+    --bg:#131015; --panel:#1c171e; --panel2:#221c25; --line:#302834;
+    --ink:#efe9f0; --muted:#b0a4b4; --faint:#7d7183;
+    --accent:#c95555; --done:#3fbf7f; --current:#e0a72e; --todo:#4f4757;
     --shadow:0 1px 0 rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.35);
   }
   @media (prefers-color-scheme:light){
     :root{
-      --bg:#f4f6f7; --panel:#ffffff; --panel2:#f7fafb; --line:#dde5e9;
-      --ink:#1d2429; --muted:#5f6c76; --faint:#8b98a2;
-      --accent:#33768f; --done:#1f9d63; --current:#c9820a; --todo:#ccd6dc;
-      --shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px rgba(20,40,50,.08);
+      --bg:#f8f5f1; --panel:#ffffff; --panel2:#faf7f3; --line:#e8e1d8;
+      --ink:#241c20; --muted:#6d6068; --faint:#998c93;
+      --accent:#b33f3f; --done:#1f9d63; --current:#c9820a; --todo:#d4cbc0;
+      --shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px rgba(50,30,20,.08);
     }
   }
   *{box-sizing:border-box}
@@ -100,7 +100,7 @@
   .canvasbox.show img.ovl{opacity:1}
   .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
   .tgl{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
-    font:600 12px/1 inherit;padding:7px 13px;border-radius:99px;cursor:pointer}
+    font:600 12px/1 inherit;padding:7px 13px;border-radius:99px;cursor:pointer;text-decoration:none}
   .tgl:hover{color:var(--ink)}
   .tgl.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .fnote{color:var(--faint);font-size:11.5px;font-style:italic}
@@ -116,6 +116,8 @@
   .lid{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12.5px;
     margin-right:7px;font-weight:600}
   .ltitle{font-size:14.5px}
+  .ltitle a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--faint)}
+  .ltitle a:hover{color:var(--accent);border-bottom-color:var(--accent)}
   .done .ltitle{color:var(--muted)}
   .lnote{color:var(--faint);font-size:12.5px;margin-top:2px;font-style:italic}
   .pill{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.06em;
@@ -186,7 +188,7 @@
 <body>
 
 <div class="tabbar">
-  <button class="tabbtn active" data-tab="progress">🎨 Progress</button>
+  <button class="tabbtn active" data-tab="progress">🗺️ Progress</button>
   <button class="tabbtn" data-tab="grimoire">📜 Grimoire</button>
 </div>
 
@@ -202,7 +204,8 @@
   <div id="milestones"></div>
   <footer>
     Open this file in your browser to see progress. Claude updates the
-    <code>LEDGER</code> data block below as you finish each lesson.
+    <code>LEDGER</code> data block below as you finish each lesson.<br>
+    Lesson titles link to the lesson files; lessons with a record expand when clicked.
   </footer>
 </div>
 </main>
@@ -287,7 +290,7 @@
         to sit 8–18.</li>
       <li><b>The modifier</b> is what you actually add to rolls, derived from the score:
         <code>(score − 10) / 2</code>, rounded down. Score 16 → +3. Score 8 → −1. This little
-        formula becomes real code in Lesson 2.1.</li>
+        formula becomes real code in Lesson 3.1.</li>
       <li><b>HP</b> (hit points) — how much punishment you can take. <b>AC</b> (armor class) — the
         DC an enemy's attack roll must beat to hit you. <b>Speed</b> — how far you move on your
         turn (we measure it in map squares).</li>
@@ -305,7 +308,7 @@
   </div>
 
   <p class="unwritten" style="text-align:center">
-    Chapters II through VIII are pages yet unwritten — they fill in as the lessons are lived,<br>
+    Chapters II through XI are pages yet unwritten — they fill in as the lessons are lived,<br>
     including every question you ask along the way.
   </p>
 
@@ -318,346 +321,166 @@
 
 <script>
 /* ============================================================================
-   LEDGER — the single source of truth for progress.
-   Claude edits ONLY this block (small diffs = cheap updates). Then reload.
-   status per lesson: "done" | "current" | "todo"
+   LEDGER — the single source of truth for progress (house convention:
+   drawing-tutorial/LEDGER-PATTERN.md). Claude edits ONLY this block.
+   status: "done" | "current" | "todo" | "parallel" | "locked"
+   Optional per lesson: lesson (path from repo root), note, started, finished,
+   work:{ folder (repo-relative dir), image, overlay, caption } — for code
+   lessons `image` may be a screenshot; art lessons point at assets/…,
+   review:{ date, caveat?, measures:[{what,got,target,ok,note}],
+            working:[…], fix:{title,body,drill}, forward:[…] }
    ==========================================================================*/
 const LEDGER = {
   updated: "2026-08-06",
   now: "Lesson 0.1 — What D&D actually is",
   milestones: [
-    {
-      id: "M0",
-      title: "Session Zero",
-      goal: "Learn the game before coding it — and set the table (Python, a venv, a window).",
-      lessons: [
-        {
-          id: "0.1",
-          title: "What D&D actually is — the DM, the players, the loop of play",
-          status: "current"
-        },
-        {
-          id: "0.2",
-          title: "The d20 core — checks, DCs, advantage & disadvantage",
-          status: "todo"
-        },
-        {
-          id: "0.3",
-          title: "Reading a character sheet — abilities, modifiers, HP, AC",
-          status: "todo"
-        },
-        {
-          id: "0.4",
-          title: "Play a scene on paper — Claude DMs, you play",
-          status: "todo"
-        },
-        {
-          id: "0.5",
-          title: "Set the table — a virtualenv, Pygame, your first window",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M1",
-      title: "The Dice Bag",
-      goal: "The heart of D&D as a pure-Python module, tested in the terminal.",
-      lessons: [
-        {
-          id: "1.1",
-          title: "Roll a die — src/dice.py and the self-test block",
-          status: "todo"
-        },
-        {
-          id: "1.2",
-          title: "Roll notation — parse \"2d6+3\" like the books write it",
-          status: "todo"
-        },
-        {
-          id: "1.3",
-          title: "The check — roll vs DC, advantage & disadvantage in code",
-          status: "todo"
-        },
-        {
-          id: "1.4",
-          title: "The dice REPL — a tiny terminal dice tower",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M2",
-      title: "The Game Loop & the Screen",
-      goal: "What every engine hides, hand-written: the heartbeat of all games.",
-      lessons: [
-        {
-          id: "2.1",
-          title: "The heartbeat — events, update, draw, and the clock",
-          status: "todo"
-        },
-        {
-          id: "2.2",
-          title: "Drawing — surfaces, rects, blit, coordinates",
-          status: "todo"
-        },
-        {
-          id: "2.3",
-          title: "Words on screen — fonts and text rendering",
-          status: "todo"
-        },
-        {
-          id: "2.4",
-          title: "The mouse — clicks, hover, and a Button of your own",
-          status: "todo"
-        },
-        {
-          id: "2.5",
-          title: "The dice tray — your first real UI",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M3",
-      title: "The Party",
-      goal: "Your favorite characters become game data.",
-      lessons: [
-        {
-          id: "3.1",
-          title: "A hero as data — dataclasses and hero JSON files",
-          status: "todo"
-        },
-        {
-          id: "3.2",
-          title: "The party of four — Stark, Frieren, Fern, Sein",
-          status: "todo"
-        },
-        {
-          id: "3.3",
-          title: "The character sheet panel — a hero on screen",
-          status: "todo"
-        },
-        {
-          id: "3.4",
-          title: "Tokens — hand-drawn art, loaded and blitted",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M4",
-      title: "The Battle Map",
-      goal: "The dungeon you can see — from a plain text file.",
-      lessons: [
-        {
-          id: "4.1",
-          title: "The map as text — walls & floors, loaded and drawn",
-          status: "todo"
-        },
-        {
-          id: "4.2",
-          title: "Design the tutorial dungeon — rooms, corridors, boss chamber",
-          status: "todo"
-        },
-        {
-          id: "4.3",
-          title: "Grid movement & the camera — the party walks, the view follows",
-          status: "todo"
-        },
-        {
-          id: "4.4",
-          title: "Fog of war — rooms reveal themselves when entered",
-          status: "todo"
-        },
-        {
-          id: "4.5",
-          title: "Doors & chests — interactables on the map",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M5",
-      title: "The Dungeon Master",
-      goal: "The scripted brain that runs the table.",
-      lessons: [
-        {
-          id: "5.1",
-          title: "The DM's voice — narration log with typewriter effect",
-          status: "todo"
-        },
-        {
-          id: "5.2",
-          title: "The adventure as data — scenes in a campaign JSON",
-          status: "todo"
-        },
-        {
-          id: "5.3",
-          title: "Choices — the DM offers options, the player picks",
-          status: "todo"
-        },
-        {
-          id: "5.4",
-          title: "\"Give me a Perception check\" — checks branch the story",
-          status: "todo"
-        },
-        {
-          id: "5.5",
-          title: "Rule cards — the teaching layer",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M6",
-      title: "Combat, by the Book",
-      goal: "Real 5e-lite combat on the battle map, with AI on both sides.",
-      lessons: [
-        {
-          id: "6.1",
-          title: "Initiative — everyone rolls, an order forms",
-          status: "todo"
-        },
-        {
-          id: "6.2",
-          title: "The turn — move up to your speed, take one action",
-          status: "todo"
-        },
-        {
-          id: "6.3",
-          title: "The attack roll — d20 + modifier vs AC, then damage",
-          status: "todo"
-        },
-        {
-          id: "6.4",
-          title: "Monsters — stat blocks for goblins & friends",
-          status: "todo"
-        },
-        {
-          id: "6.5",
-          title: "Allies think for themselves — party member AI",
-          status: "todo"
-        },
-        {
-          id: "6.6",
-          title: "The enemy fights back — enemy AI, victory & defeat",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M7",
-      title: "The Tutorial Campaign",
-      goal: "Writing the adventure itself — content, not engine.",
-      lessons: [
-        {
-          id: "7.1",
-          title: "Act I — arrival, roleplay, and the hook",
-          status: "todo"
-        },
-        {
-          id: "7.2",
-          title: "Act II — into the dungeon",
-          status: "todo"
-        },
-        {
-          id: "7.3",
-          title: "Act III — the boss, the treasure, level 2",
-          status: "todo"
-        },
-        {
-          id: "7.4",
-          title: "Your first match — play it start to finish 🎉",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M8",
-      title: "The Campaign Generator",
-      goal: "Mode 2 — a DM that rolls up new adventures forever.",
-      lessons: [
-        {
-          id: "8.1",
-          title: "Rooms from nothing — procedural dungeon layout",
-          status: "todo"
-        },
-        {
-          id: "8.2",
-          title: "Rolling on tables — encounters & treasure",
-          status: "todo"
-        },
-        {
-          id: "8.3",
-          title: "Quest madlibs — generated adventure hooks",
-          status: "todo"
-        },
-        {
-          id: "8.4",
-          title: "The generated DM — templated narration",
-          status: "todo"
-        },
-        {
-          id: "8.5",
-          title: "(Stretch) A DM that truly improvises — the Claude API",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M9",
-      title: "The DM's Chair",
-      goal: "Mode 3 — you run the table, the computer plays the party.",
-      lessons: [
-        {
-          id: "9.1",
-          title: "What a DM actually does — rulings, pacing, DM for Claude",
-          status: "todo"
-        },
-        {
-          id: "9.2",
-          title: "The crew arrives — Work-Hub guest heroes over HTTP",
-          status: "todo"
-        },
-        {
-          id: "9.3",
-          title: "CPU players — personality profiles play the party",
-          status: "todo"
-        },
-        {
-          id: "9.4",
-          title: "The DM screen — narrate, call checks, spring encounters",
-          status: "todo"
-        },
-        {
-          id: "9.5",
-          title: "Write your own campaign — a fresh adventure, yours",
-          status: "todo"
-        },
-        {
-          id: "9.6",
-          title: "Run the table — a full session as the DM 🎓",
-          status: "todo"
-        }
-      ]
-    },
-    {
-      id: "M10",
-      title: "Ship It",
-      goal: "From a thing that runs in a terminal to a real app.",
-      lessons: [
-        {
-          id: "10.1",
-          title: "One file to run — PyInstaller and bundling data",
-          status: "todo"
-        },
-        {
-          id: "10.2",
-          title: "A real app — your icon, a desktop entry, share it",
-          status: "todo"
-        }
-      ]
-    }
+    { id:"M0", title:"Session Zero",
+      goal:"Learn the game before coding it — and set the table (Python, a venv, a window).",
+      lessons:[
+        { id:"0.1", title:"What D&D actually is — the DM, the players, the loop of play", status:"current",
+          lesson:"tutorial/milestone-0-session-zero/lesson-0.1-what-is-dnd.md" },
+        { id:"0.2", title:"The d20 core — checks, DCs, advantage & disadvantage", status:"todo",
+          lesson:"tutorial/milestone-0-session-zero/lesson-0.2-the-d20-core.md" },
+        { id:"0.3", title:"Reading a character sheet — abilities, modifiers, HP, AC", status:"todo",
+          lesson:"tutorial/milestone-0-session-zero/lesson-0.3-reading-a-character-sheet.md" },
+        { id:"0.4", title:"Play a scene on paper — Claude DMs, you play", status:"todo",
+          lesson:"tutorial/milestone-0-session-zero/lesson-0.4-play-a-scene-on-paper.md" },
+        { id:"0.5", title:"Set the table — a virtualenv, Pygame, your first window", status:"todo",
+          lesson:"tutorial/milestone-0-session-zero/lesson-0.5-set-the-table.md" },
+      ]},
+    { id:"M1", title:"The Dice Bag",
+      goal:"The heart of D&D as a pure-Python module, tested in the terminal.",
+      lessons:[
+        { id:"1.1", title:"Roll a die — src/dice.py and the self-test block", status:"todo",
+          lesson:"tutorial/milestone-1-dice-bag/lesson-1.1-roll-a-die.md" },
+        { id:"1.2", title:"Roll notation — parse \"2d6+3\" like the books write it", status:"todo",
+          lesson:"tutorial/milestone-1-dice-bag/lesson-1.2-roll-notation.md" },
+        { id:"1.3", title:"The check — roll vs DC, advantage & disadvantage in code", status:"todo",
+          lesson:"tutorial/milestone-1-dice-bag/lesson-1.3-the-check.md" },
+        { id:"1.4", title:"The dice REPL — a tiny terminal dice tower", status:"todo",
+          lesson:"tutorial/milestone-1-dice-bag/lesson-1.4-the-dice-repl.md" },
+      ]},
+    { id:"M2", title:"The Game Loop & the Screen",
+      goal:"What every engine hides, hand-written: the heartbeat of all games.",
+      lessons:[
+        { id:"2.1", title:"The heartbeat — events, update, draw, and the clock", status:"todo",
+          lesson:"tutorial/milestone-2-game-loop/lesson-2.1-the-heartbeat.md" },
+        { id:"2.2", title:"Drawing — surfaces, rects, blit, coordinates", status:"todo",
+          lesson:"tutorial/milestone-2-game-loop/lesson-2.2-drawing.md" },
+        { id:"2.3", title:"Words on screen — fonts and text rendering", status:"todo",
+          lesson:"tutorial/milestone-2-game-loop/lesson-2.3-words-on-screen.md" },
+        { id:"2.4", title:"The mouse — clicks, hover, and a Button of your own", status:"todo",
+          lesson:"tutorial/milestone-2-game-loop/lesson-2.4-the-mouse.md" },
+        { id:"2.5", title:"The dice tray — your first real UI", status:"todo",
+          lesson:"tutorial/milestone-2-game-loop/lesson-2.5-the-dice-tray.md" },
+      ]},
+    { id:"M3", title:"The Party",
+      goal:"Your favorite characters become game data.",
+      lessons:[
+        { id:"3.1", title:"A hero as data — dataclasses and hero JSON files", status:"todo",
+          lesson:"tutorial/milestone-3-the-party/lesson-3.1-a-hero-as-data.md" },
+        { id:"3.2", title:"The party of four — Stark, Frieren, Fern, Sein", status:"todo",
+          lesson:"tutorial/milestone-3-the-party/lesson-3.2-the-party-of-four.md" },
+        { id:"3.3", title:"The character sheet panel — a hero on screen", status:"todo",
+          lesson:"tutorial/milestone-3-the-party/lesson-3.3-the-character-sheet-panel.md" },
+        { id:"3.4", title:"Tokens — hand-drawn art, loaded and blitted", status:"todo",
+          lesson:"tutorial/milestone-3-the-party/lesson-3.4-tokens.md" },
+      ]},
+    { id:"M4", title:"The Battle Map",
+      goal:"The dungeon you can see — from a plain text file.",
+      lessons:[
+        { id:"4.1", title:"The map as text — walls & floors, loaded and drawn", status:"todo",
+          lesson:"tutorial/milestone-4-battle-map/lesson-4.1-the-map-as-text.md" },
+        { id:"4.2", title:"Design the tutorial dungeon — rooms, corridors, boss chamber", status:"todo",
+          lesson:"tutorial/milestone-4-battle-map/lesson-4.2-design-the-tutorial-dungeon.md" },
+        { id:"4.3", title:"Grid movement & the camera — the party walks, the view follows", status:"todo",
+          lesson:"tutorial/milestone-4-battle-map/lesson-4.3-grid-movement-and-the-camera.md" },
+        { id:"4.4", title:"Fog of war — rooms reveal themselves when entered", status:"todo",
+          lesson:"tutorial/milestone-4-battle-map/lesson-4.4-fog-of-war.md" },
+        { id:"4.5", title:"Doors & chests — interactables on the map", status:"todo",
+          lesson:"tutorial/milestone-4-battle-map/lesson-4.5-doors-and-chests.md" },
+      ]},
+    { id:"M5", title:"The Dungeon Master",
+      goal:"The scripted brain that runs the table.",
+      lessons:[
+        { id:"5.1", title:"The DM's voice — narration log with typewriter effect", status:"todo",
+          lesson:"tutorial/milestone-5-dungeon-master/lesson-5.1-the-dms-voice.md" },
+        { id:"5.2", title:"The adventure as data — scenes in a campaign JSON", status:"todo",
+          lesson:"tutorial/milestone-5-dungeon-master/lesson-5.2-the-adventure-as-data.md" },
+        { id:"5.3", title:"Choices — the DM offers options, the player picks", status:"todo",
+          lesson:"tutorial/milestone-5-dungeon-master/lesson-5.3-choices.md" },
+        { id:"5.4", title:"\"Give me a Perception check\" — checks branch the story", status:"todo",
+          lesson:"tutorial/milestone-5-dungeon-master/lesson-5.4-give-me-a-perception-check.md" },
+        { id:"5.5", title:"Rule cards — the teaching layer", status:"todo",
+          lesson:"tutorial/milestone-5-dungeon-master/lesson-5.5-rule-cards.md" },
+      ]},
+    { id:"M6", title:"Combat, by the Book",
+      goal:"Real 5e-lite combat on the battle map, with AI on both sides.",
+      lessons:[
+        { id:"6.1", title:"Initiative — everyone rolls, an order forms", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.1-initiative.md" },
+        { id:"6.2", title:"The turn — move up to your speed, take one action", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.2-the-turn.md" },
+        { id:"6.3", title:"The attack roll — d20 + modifier vs AC, then damage", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.3-the-attack-roll.md" },
+        { id:"6.4", title:"Monsters — stat blocks for goblins & friends", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.4-monsters.md" },
+        { id:"6.5", title:"Allies think for themselves — party member AI", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.5-allies-think-for-themselves.md" },
+        { id:"6.6", title:"The enemy fights back — enemy AI, victory & defeat", status:"todo",
+          lesson:"tutorial/milestone-6-combat/lesson-6.6-the-enemy-fights-back.md" },
+      ]},
+    { id:"M7", title:"The Tutorial Campaign",
+      goal:"Writing the adventure itself — content, not engine.",
+      lessons:[
+        { id:"7.1", title:"Act I — arrival, roleplay, and the hook", status:"todo",
+          lesson:"tutorial/milestone-7-tutorial-campaign/lesson-7.1-act-1.md" },
+        { id:"7.2", title:"Act II — into the dungeon", status:"todo",
+          lesson:"tutorial/milestone-7-tutorial-campaign/lesson-7.2-act-2.md" },
+        { id:"7.3", title:"Act III — the boss, the treasure, level 2", status:"todo",
+          lesson:"tutorial/milestone-7-tutorial-campaign/lesson-7.3-act-3.md" },
+        { id:"7.4", title:"Your first match — play it start to finish 🎉", status:"todo",
+          lesson:"tutorial/milestone-7-tutorial-campaign/lesson-7.4-your-first-match.md" },
+      ]},
+    { id:"M8", title:"The Campaign Generator",
+      goal:"Mode 2 — a DM that rolls up new adventures forever.",
+      lessons:[
+        { id:"8.1", title:"Rooms from nothing — procedural dungeon layout", status:"todo",
+          lesson:"tutorial/milestone-8-campaign-generator/lesson-8.1-rooms-from-nothing.md" },
+        { id:"8.2", title:"Rolling on tables — encounters & treasure", status:"todo",
+          lesson:"tutorial/milestone-8-campaign-generator/lesson-8.2-rolling-on-tables.md" },
+        { id:"8.3", title:"Quest madlibs — generated adventure hooks", status:"todo",
+          lesson:"tutorial/milestone-8-campaign-generator/lesson-8.3-quest-madlibs.md" },
+        { id:"8.4", title:"The generated DM — templated narration", status:"todo",
+          lesson:"tutorial/milestone-8-campaign-generator/lesson-8.4-the-generated-dm.md" },
+        { id:"8.5", title:"(Stretch) A DM that truly improvises — the Claude API", status:"todo",
+          lesson:"tutorial/milestone-8-campaign-generator/lesson-8.5-a-dm-that-truly-improvises.md",
+          note:"optional — uses a paid API; the game stays fully playable without it" },
+      ]},
+    { id:"M9", title:"The DM's Chair",
+      goal:"Mode 3 — you run the table, the computer plays the party.",
+      lessons:[
+        { id:"9.1", title:"What a DM actually does — rulings, pacing, DM for Claude", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.1-what-a-dm-actually-does.md" },
+        { id:"9.2", title:"The crew arrives — Work-Hub guest heroes over HTTP", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.2-the-crew-arrives.md" },
+        { id:"9.3", title:"CPU players — personality profiles play the party", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.3-cpu-players.md" },
+        { id:"9.4", title:"The DM screen — narrate, call checks, spring encounters", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.4-the-dm-screen.md" },
+        { id:"9.5", title:"Write your own campaign — a fresh adventure, yours", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.5-write-your-own-campaign.md" },
+        { id:"9.6", title:"Run the table — a full session as the DM 🎓", status:"todo",
+          lesson:"tutorial/milestone-9-the-dms-chair/lesson-9.6-run-the-table.md" },
+      ]},
+    { id:"M10", title:"Ship It",
+      goal:"From a thing that runs in a terminal to a real app.",
+      lessons:[
+        { id:"10.1", title:"One file to run — PyInstaller and bundling data", status:"todo",
+          lesson:"tutorial/milestone-10-ship-it/lesson-10.1-one-file-to-run.md" },
+        { id:"10.2", title:"A real app — your icon, a desktop entry, share it", status:"todo",
+          lesson:"tutorial/milestone-10-ship-it/lesson-10.2-a-real-app.md" },
+      ]},
   ]
 };
 /* ==========================  end editable block  ========================== */
@@ -688,11 +511,14 @@ const LEDGER = {
       '<p class="mgoal">' + m.goal + '</p>' +
       '<ul class="lessons">' + m.lessons.map(l => {
         const has = !!(l.review || l.work);
+        const title = l.lesson
+          ? '<a href="../' + l.lesson + '">' + l.title + '</a>'
+          : l.title;
         return '<li class="' + l.status + (has ? ' hasreview' : '') + '"' +
           (has ? ' data-lesson="' + l.id + '"' : '') + '>' +
           '<span class="dot"></span>' +
           '<span class="lz"><span class="lid">' + l.id + '</span>' +
-          '<span class="ltitle">' + l.title + '</span>' +
+          '<span class="ltitle">' + title + '</span>' +
           (l.note ? '<div class="lnote">' + l.note + '</div>' : '') +
           '</span>' +
           (has ? '<span class="chev">&#9656;</span>' : '') +
@@ -711,7 +537,8 @@ const LEDGER = {
     h += '<p class="when">' + (r && r.date ? 'reviewed ' + r.date : 'work in progress') + '</p>';
 
     if (w && w.image){
-      const base = '../progress/' + w.folder + '/';
+      /* w.folder is repo-relative (e.g. "assets/tokens" or "progress/milestone-2") */
+      const base = '../' + w.folder + '/';
       h += '<div class="ctrls">' +
            (w.overlay ? '<button class="tgl" data-ovl="' + l.id + '">Show Claude\'s measurements</button>' : '') +
            '<a class="tgl" href="' + base + w.image + '" target="_blank">Open full size</a>' +
@@ -760,6 +587,7 @@ const LEDGER = {
       tgl.textContent = on ? "Hide Claude's measurements" : "Show Claude's measurements";
       return;
     }
+    if (ev.target.closest('.ltitle a')) return;   /* lesson link, not an expander */
     const li = ev.target.closest('li.hasreview');
     if (!li) return;
     const row = document.querySelector('li.detailrow[data-for="' + li.dataset.lesson + '"]');

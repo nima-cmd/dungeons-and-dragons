@@ -64,6 +64,18 @@ Tell Claude **"done with N.M"**.
   characters they love is fine — **copyrighted images never enter the repo**. Art lessons give
   craft guidance (size, readability, transparent PNG); the drawing is theirs.
 - Mark small self-directed design decisions ("your call") — at least one per milestone.
+- **Derivation before instruction** (the user's standing rule): never a bare number, setting, or
+  step — show the arithmetic/chain that produced it, then name exactly where objective reasoning
+  stops and taste takes over. A method he can re-run beats a correct answer.
+- **Label epistemic status**: real 5e rules are canonical and citable (SRD 5.1); our "5e-lite"
+  simplifications, skill designs, and stat numbers are OUR coinages — lessons must say which is
+  which. Never imply a source that wasn't consulted.
+- **Don't contaminate diagnostics**: before any baseline or playtest whose result we'll measure
+  (balance checks, "how hard did that fight feel"), give the task and motivation but never the
+  expected number — the rule gets taught in the review, after the evidence exists.
+- **Reviews follow LEDGER-PATTERN.md** (`~/Projects/drawing-tutorial/LEDGER-PATTERN.md`):
+  evidence first, exactly one fix, one genuine improvement, issues carried forward to a named
+  lesson id — written into the ledger's per-lesson `review` object, never left in chat.
 
 ## Canonical architecture (mirror of CLAUDE.md — keep in sync)
 
